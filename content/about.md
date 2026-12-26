@@ -31,5 +31,5 @@ I work on the backend systems that move client money: bank transfers, card depos
 - Integrated third-party providers for bank verification, card deposits and instant deposits in new markets.
 - Built an internal admin dashboard that turned routine requests from an hours-long developer queue into minutes of self-service.
 
-## 2021-06-01 · FSG Intern at PTC
+## 2021-08-01 · FSG Intern at PTC
 Wrote automation scripts for deployment and testing that cut testing time by 30%, and fixed 50+ reported issues. Received the Excellence & Innovation Award.
