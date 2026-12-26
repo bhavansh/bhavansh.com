@@ -12,7 +12,7 @@ Here's hoping 2027 is kinder to me than whatever 2026 was.
 ## 2026-11-30 · Gone in a flash
 November went by in a flash and, honestly, I didn't do much. I was down with a cold and cough for about two weeks, so my runs and workouts took a hit. I still dropped to 99 kg, from around 100 kg in October. There's a lot left to do.
 
-The one thing I did keep up was LeetCode. I started doing the daily challenges and earned the monthly badge on [my profile](https://leetcode.com/u/bhavansh_11/). Not gonna lie, I solved a few of them with AI's help, and some of the harder ones I straight up copied. But I'm happy that I stayed consistent, at the very least.
+The one thing I did keep up was LeetCode. I started doing the daily challenges and earned the monthly badge on [my profile](https://leetcode.com/u/bhavansh_11/). Not gonna lie, I needed help on some of the harder ones. But I'm happy that I stayed consistent, at the very least.
 
 Hoping December turns up some good surprises.
 
