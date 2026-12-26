@@ -16,8 +16,6 @@ featured: true
 draft: false
 ---
 
-# HTTP Router from First Principles: Linear Scan vs. Trie vs. Radix Tree
-
 > A hands-on exploration of how HTTP routers work under the hood, why naive routing breaks at scale, and how **Prefix Trees (Tries)** and **Compressed Trees (Radix Trees)** eliminate algorithmic bottlenecks.
 
 ---

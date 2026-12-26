@@ -44,6 +44,8 @@ async function syncRemoteContent() {
       }
 
       let remoteBody = await res.text();
+      // The page already renders the frontmatter title, so drop a leading H1.
+      remoteBody = remoteBody.replace(/^\s*#[ \t]+[^\r\n]+(\r?\n)*/, '');
       // Sanitize LaTeX math in markdown headings to code backticks.
       // This prevents KaTeX DOM nodes from duplicating heading text (e.g. O(L)O(L)O(L)) in the TOC and slugs.
       remoteBody = remoteBody.replace(/^(#{1,6}\s+[^\r\n]+)$/gm, headingLine =>

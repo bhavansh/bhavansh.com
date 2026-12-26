@@ -30,6 +30,9 @@ function getPostSlugPath(
   collection: string = "writings"
 ): string {
   const pathSegments = getPostPathSegments(filePath, collection);
+  // For `my-post/index.md` the id already is the folder name, so drop that
+  // folder from the path to avoid `/my-post/my-post`.
+  if (/\/index\.mdx?$/.test(filePath ?? "")) pathSegments.pop();
   const slug = getIdSlug(id);
   return pathSegments.length > 0
     ? [...pathSegments, slug].join("/")

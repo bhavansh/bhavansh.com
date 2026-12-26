@@ -6,8 +6,6 @@ draft: false
 tags: ["ejb", "spring-boot", "microservices", "legacy"]
 ---
 
-# Decomposing a Legacy EJB Monolith" (a system design deep-dive)
-
 > 📝 **Note:** This post was edited with AI assistance for clarity and structure. The system design, implementation decisions, and technical thinking are entirely my own.
 
 ## TL;DR

@@ -1,0 +1,5 @@
+# Posts stored as folder/index.md used to repeat the folder name in their URL
+/thoughts/the-past-wont-change/the-past-wont-change /thoughts/the-past-wont-change/ 301
+/thoughts/the-past-wont-change/the-past-wont-change/* /thoughts/the-past-wont-change/:splat 301
+/writings/why-your-webhook-handler-needs-a-state-machine/why-your-webhook-handler-needs-a-state-machine /writings/why-your-webhook-handler-needs-a-state-machine/ 301
+/writings/why-your-webhook-handler-needs-a-state-machine/why-your-webhook-handler-needs-a-state-machine/* /writings/why-your-webhook-handler-needs-a-state-machine/:splat 301

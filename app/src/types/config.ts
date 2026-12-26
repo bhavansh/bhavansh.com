@@ -119,7 +119,10 @@ type ResolvedSiteConfig = Required<
     | "ogImage"
   >
 > &
-  Pick<SiteConfig, "profile" | "googleVerification" | "googleAnalyticsId" | "keywords">;
+  Pick<
+    SiteConfig,
+    "profile" | "googleVerification" | "googleAnalyticsId" | "keywords"
+  >;
 
 export interface ResolvedAstroPaperConfig {
   site: ResolvedSiteConfig;

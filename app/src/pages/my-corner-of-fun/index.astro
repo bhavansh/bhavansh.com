@@ -17,18 +17,20 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 // Prepare panels array
 const panels = Object.entries(images).map(([path, imgFn]) => {
   const fileName = path.split("/").pop() || "";
-  const baseName = fileName.replace(/\.[^/.]+$/, "");
 
   return {
     path,
     fileName,
-    baseName,
     image: imgFn.default,
   };
 });
 
 // Sort panels: newest first by filename (which are now unix timestamps)
 panels.sort((a, b) => b.fileName.localeCompare(a.fileName));
+
+// File names are timestamps or phone exports, so they make poor alt text
+const panelAlt = (index: number) =>
+  `Manga panel ${index + 1} of ${panels.length}`;
 ---
 
 <Layout title={`My Corner of Fun | ${config.site.title}`}>
@@ -48,7 +50,7 @@ panels.sort((a, b) => b.fileName.localeCompare(a.fileName));
           >
             <Image
               src={panel.image}
-              alt={panel.baseName}
+              alt={panelAlt(index)}
               class="border-border h-auto w-full rounded border shadow-sm transition-transform duration-300 group-hover:shadow-md"
               width={600}
               widths={[300, 600, 900]}
@@ -61,7 +63,7 @@ panels.sort((a, b) => b.fileName.localeCompare(a.fileName));
   </Main>
 
   <ImageLightbox
-    images={panels.map(p => ({ src: p.image.src, alt: p.baseName }))}
+    images={panels.map((p, i) => ({ src: p.image.src, alt: panelAlt(i) }))}
   />
 
   <Footer />

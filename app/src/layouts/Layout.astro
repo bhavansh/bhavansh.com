@@ -1,7 +1,6 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { getRelativeLocaleUrl } from "astro:i18n";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
@@ -13,6 +12,7 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
+  ogType?: "website" | "article";
 };
 
 const { site } = config;
@@ -22,13 +22,17 @@ const {
   description = site.description,
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  ogType = "website",
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
-const rssHref = getRelativeLocaleUrl(
-  Astro.currentLocale ?? config.site.lang,
-  "rss.xml"
-);
+
+const gtagSnippet = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', ${JSON.stringify(site.googleAnalyticsId)});
+`;
 ---
 
 <!doctype html>
@@ -56,11 +60,15 @@ const rssHref = getRelativeLocaleUrl(
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
-    {site.keywords && <meta name="keywords" content={site.keywords.join(", ")} />}
+    {
+      site.keywords && (
+        <meta name="keywords" content={site.keywords.join(", ")} />
+      )
+    }
     <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -79,7 +87,7 @@ const rssHref = getRelativeLocaleUrl(
       rel="alternate"
       type="application/rss+xml"
       title={site.title}
-      href={new URL(rssHref, Astro.site)}
+      href={new URL(getAssetPath("rss.xml"), Astro.site)}
     />
 
     <!-- Filled at runtime by theme.ts to match the current background colour -->
@@ -100,13 +108,11 @@ const rssHref = getRelativeLocaleUrl(
     {
       site.googleAnalyticsId && (
         <>
-          <script is:inline src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`} />
-          <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', id);
-          </script>
+          <script
+            is:inline
+            src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`}
+          />
+          <script is:inline set:html={gtagSnippet} />
         </>
       )
     }

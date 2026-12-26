@@ -6,8 +6,6 @@ draft: false
 tags: ["state-machines", "webhooks"]
 ---
 
-# Why Your Webhook Handler Needs a State Machine (And What That Actually Means in Practice)
-
 > 📝 **Note:** This post was edited with AI assistance for clarity and structure. The system design, implementation decisions, and technical thinking are entirely my own.
 
 ## TL;DR
@@ -57,7 +55,7 @@ On the storage side, we maintain two separate tables:
 
 A background sync process reads from the provider status table, maps provider-specific statuses to our internal status model and applies the transition to the internal table. The internal table is the source of truth for all downstream systems.
 
-![](./image1.png)
+![Architecture diagram: the payment provider updates the raw provider status table by webhook (primary) or polling (fallback). A sync process with status mapping and a transition guard then updates the internal payment status table, the source of truth for downstream systems.](./image1.png)
 
 * * *
 
@@ -107,17 +105,17 @@ Instead, we grouped statuses by their role in the payment lifecycle:
 
 From these three groups, all valid transitions follow from four rules:
 
-![](./image2.png)
+![Allowed transitions: intermediate to intermediate, intermediate to final success, intermediate to final failure, and same-group no-ops for final success and final failure.](./image2.png)
 
 And two explicit rejections:
 
-![](./image3.png)
+![Rejected transitions: final success or final failure back to intermediate (reverse), and final success to final failure or the other way round (cross-terminal).](./image3.png)
 
 Note that final-to-same-final is treated as a no-op, not an error. A duplicate SUCCESS webhook for an already-COMPLETED payment is expected behaviour given webhook retry semantics. Silently ignoring it is the correct response — rejecting it as an error would generate false alerts.
 
 ### State Transition Diagram
 
-![](./image4.png)
+![State diagram: PENDING moves to IN_PROGRESS, which moves to and from ON_HOLD. These intermediate states lead to the final states COMPLETED (then RETURNED), FAILED and CANCELLED. Reverse and cross-terminal transitions are blocked.](./image4.png)
 
 * * *
 
@@ -127,7 +125,7 @@ Before the transition guard was applied uniformly to both tables, the raw provid
 
 The failure scenario played out as follows:
 
-![](./image5.png)
+![Timeline: a SUCCESS webhook arrives first and both tables update. A late PROCESSING webhook then overwrites the provider table, while the guard keeps the internal table at COMPLETED. The provider table ends up stale.](./image5.png)
 
 The internal state was correct because the Java service layer already had transition guards. But the provider table had been overwritten to a stale state. Any process reading the provider table directly — monitoring queries, reconciliation jobs, support tooling — would see a payment stuck in PROCESSING that had already settled.
 
