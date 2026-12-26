@@ -11,4 +11,4 @@ DDIA is a great book that I bought in 2024 and still haven't read - my lazy ass.
 Will keep things posted here
 
 ## Thinking in Systems
-Bought in 2025, still awating for me to pick it up and read, this too will be wrapped by by Dec this year.
+Bought in 2025, still waiting for me to pick it up and read, this too will be wrapped up by Dec this year.

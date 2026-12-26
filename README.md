@@ -39,7 +39,7 @@ pnpm add-entry
 Alternatively, here is the manual guide for each section:
 
 ### 1. Writing (Blog Posts)
-- **Path:** `content/writing/`
+- **Path:** `content/writings/`
 - **Format:** Add a `.md` or `.mdx` file.
 - **Frontmatter:**
   ```yaml

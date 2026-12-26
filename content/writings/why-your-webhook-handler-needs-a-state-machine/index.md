@@ -103,11 +103,11 @@ Instead, we grouped statuses by their role in the payment lifecycle:
 
 **Final failure states** — the payment has terminated unsuccessfully. `FAILED`, `CANCELLED`
 
-From these three groups, all valid transitions follow from four rules:
+From these three groups, all valid transitions follow from five rules:
 
 ![Allowed transitions: intermediate to intermediate, intermediate to final success, intermediate to final failure, and same-group no-ops for final success and final failure.](./image2.png)
 
-And two explicit rejections:
+And four explicit rejections:
 
 ![Rejected transitions: final success or final failure back to intermediate (reverse), and final success to final failure or the other way round (cross-terminal).](./image3.png)
 
