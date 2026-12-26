@@ -37,7 +37,9 @@ if (tocHeadings.length < 3) return;
 
   <!-- Desktop Sticky Rail -->
   <!-- It uses absolute positioning relative to the main content area so it sits outside the reading column -->
-  <div class="absolute top-0 left-[100%] ml-8 hidden h-full w-60 xl:block">
+  <div
+    class="absolute top-0 left-[100%] ml-8 hidden h-full w-52 xl:block 2xl:w-60"
+  >
     <div class="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto">
       <h2 class="mb-4 text-lg font-semibold">Table of contents</h2>
       <ol class="border-border relative space-y-2 border-l text-sm">
