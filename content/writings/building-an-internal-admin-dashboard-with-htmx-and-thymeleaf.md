@@ -1,6 +1,6 @@
 ---
 title: "Building an Internal Admin Dashboard with HTMX and Thymeleaf in 2025"
-description: "A legacy admin interface with a shared password isn't a security posture. It's a liability waiting for a postmortem."
+description: "Why a backend team chose HTMX and Thymeleaf over React for an internal admin platform, and what we learned building it."
 pubDatetime: 2026-06-27T14:30:00.000Z
 draft: false
 tags: ["thymeleaf", "dashboard", "ui"]
@@ -13,7 +13,7 @@ tags: ["thymeleaf", "dashboard", "ui"]
 
 Built a full internal admin platform — health dashboards, approval workflows, RBAC, query consoles, batch job management — using Spring Boot, Thymeleaf, and HTMX. Single deployable JAR. Zero React.
 
-*   Replaced a legacy administrative interface with limited access controls and no audit trail with a dedicated, properly secured application.
+*   Replaced a legacy administrative interface with a dedicated application built around per-user access, roles and auditing.
     
 *   Chose HTMX over React for three concrete reasons: backend team skillset, single deployable requirement, and internal dependency approval overhead. AI made HTMX + Tailwind the obvious choice — Thymeleaf templates are straightforward to prompt for, and we went from zero to working prototype faster than we could have set up a React project.
     
@@ -30,13 +30,9 @@ Built a full internal admin platform — health dashboards, approval workflows, 
 
 ## Introduction
 
-When we migrated a backend service from a legacy Java 8 EJB monolith to modern Spring Boot, we inherited a problem that had nothing to do with the migration itself:
+When we migrated a backend service from a legacy Java 8 EJB monolith to modern Spring Boot, we had to decide what to do about its admin interface, which had been designed for a much older application.
 
-A legacy administrative interface secured by a single shared password known to the entire team.
-
-No audit trail. No per-user accountability. No roles. Just a URL and a password in an internal wiki.
-
-When the new service went live, we decided we weren't dragging that interface along. We'd build a dedicated internal admin platform — properly secured, decoupled from the application it managed, and extensible enough to absorb future operational needs.
+We decided not to carry it along. Per-user access, roles and an audit trail are far easier to design in from the start than to add later, so we'd build a dedicated internal admin platform — decoupled from the application it managed, and extensible enough to absorb future operational needs.
 
 What started as a simple tracking UI grew into:
 
@@ -50,7 +46,7 @@ What started as a simple tracking UI grew into:
     
 *   **Config management with approval workflows** — diff views, async approval, RBAC-gated persistence
     
-*   **User management** — role assignment, internal auth integration, server-side integrity-validated RBAC changes
+*   **User management** — role assignment and internal auth integration
     
 
 * * *
@@ -161,7 +157,7 @@ We deliberately did not build live UI updates for approval status. When somethin
 
 ### Internal Auth + Custom RBAC
 
-We integrated with the organization's internal authentication system — users log in with the same credentials they use across internal tooling. The shared password was gone on day one.
+We integrated with the organization's internal authentication system — users log in with the same credentials they use across internal tooling.
 
 The internal auth system handled authentication cleanly. Authorization was a different story.
 
@@ -188,7 +184,7 @@ public String approveConfigChange(...) {
 }
 ```
 
-Privileged roles — approvers, admins — are pinned to specific credentials managed at the server level. RBAC changes are validated using server-side authorization and integrity checks before any role modification takes effect.
+Role changes deserve the same care as any other privileged action: authorize and validate them on the server before they take effect.
 
 * * *
 
@@ -238,7 +234,7 @@ The threshold where we'd reconsider:
 | Complex multi-step wizard with branching client-side logic | React / Vue |
 | Dedicated frontend team, component reuse at scale | React / Vue |
 
-The shared password is gone. The legacy interface is gone. And we never had to write a Redux reducer.
+The legacy interface is gone. And we never had to write a Redux reducer.
 
 * * *
 

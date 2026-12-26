@@ -12,7 +12,7 @@ tags: ["ejb", "spring-boot", "microservices", "legacy"]
 
 *   Decomposed a legacy Java EJB monolith — the authoritative path for institutional client withdrawals, deposits, and transfers — into **four independently deployable services**: a Spring Boot REST API, a Spring Batch processor, a scoped-down commons library, and a CLI monitoring app.
     
-*   Eliminated **EJB connection-pool exhaustion** entirely — previously triggered under batch load via a shared RMI-based EJB client — by moving batch processing off that client and onto REST calls to a modernized external signing service.
+*   Removed **EJB connection-pool contention** from batch processing by moving it off a shared RMI-based EJB client and onto REST calls to a modernized external signing service.
     
 *   Replaced single-threaded, per-client **modulus-sharded** batch steps with multithreaded, chunk-based Spring Batch processing — ~70% throughput improvement.
     
@@ -20,18 +20,18 @@ tags: ["ejb", "spring-boot", "microservices", "legacy"]
     
 *   Ran a **dual API surface** (legacy XML-in-JSON alongside new pure JSON) simultaneously, migrated client-by-client and transaction-type-by-transaction-type, with feature-flag-based rollback at the routing layer.
     
-*   Result: 4× release cadence, ~20% of prior rollback rate, zero pool-exhaustion incidents, ~1 hour of dev triage saved per outage.
+*   Result: 4× release cadence, fewer rollbacks, and far less manual triage after failures.
     
 
 * * *
 
 ## Introduction
 
-Institutional clients can move money in and out and much more using multiple transactions — withdrawals, deposits, wires, ACH, DWAC, position transfers (FOP), etc. For years, the logic that actually authorized and signed these transfers lived inside an **EJB application owned by a separate team**. The REST/API-facing servlet application embedded that EJB's main jar directly and called its functions in-process; batch processing, by contrast, went through a separate EJB client artifact invoked over RMI — and it's this RMI-based path, used exclusively by batch, that became the source of the pool-exhaustion problems described below. Direct embedding was a reasonable choice when the integration was small. It stopped being reasonable once it quietly became the authoritative path for money movement for 100+ institutional clients processing 100,000+ requests a day — at which point the hard requirement became:
+Institutional clients can move money in and out and much more using multiple transactions — withdrawals, deposits, wires, ACH, DWAC, position transfers (FOP), etc. For years, the logic that actually authorized and signed these transfers lived inside an **EJB application owned by a separate team**. The REST/API-facing servlet application embedded that EJB's main jar directly and called its functions in-process; batch processing, by contrast, went through a separate EJB client artifact invoked over RMI — and it's this RMI-based path, used exclusively by batch, that shaped the pool-contention problem described below. Direct embedding was a reasonable choice when the integration was small. It stopped being the right fit once it became the authoritative path for money movement at a much larger scale — at which point the hard requirement became:
 
 > The system authorizing money movement must be independently deployable, independently scalable, observable by the team that owns it, and resilient to partial failure in systems it doesn't control.
 
-The legacy EJB integration met none of these.
+The legacy EJB integration predated these requirements and wasn't designed to meet them.
 
 * * *
 
@@ -44,15 +44,7 @@ Before REST ever entered the picture, the system went through two earlier eras w
 2.  **HTTP, XML retained.** The system moved to HTTP, but the XML message structure was too deeply embedded to remove — so clients sent a **base64-encoded, signed XML string wrapped inside a JSON payload.** JSON on the outside, XML doing all the real work on the inside.
     
 
-By the time the EJB dependency became untenable, this was the operating scale:
-
-| Dimension | Value |
-| --- | --- |
-| Institutional clients | 100+ |
-| Transaction types | 30+ (ACH, WIRE, DWAC, FOP, deposits, withdrawals, etc.) |
-| Daily requests | 100,000+ |
-| EJB connection pool (per server, 2 servers) | 200+ slots, periodically exhausted |
-| Wider EJB consumer footprint | Dozens of other frontend deployments and hundreds of scheduled jobs company-wide depended on the same EJB, well beyond this system alone |
+By this point the system supported dozens of transaction types for many institutional clients, with traffic that could spike sharply. The same EJB also served other applications, so its connection pool was a resource shared well beyond this system.
 
 * * *
 
@@ -60,8 +52,8 @@ By the time the EJB dependency became untenable, this was the operating scale:
 
 | Failure Mode | Symptom | Root Cause |
 | --- | --- | --- |
-| **EJB session-pool exhaustion** | Batch steps failing outright during heavy trading load, high request volume, or new-client onboarding | Long-running, single-threaded batch steps held pool connections for their entire duration, starving other work — the pool has no concept of fairness |
-| **Zero visibility** | Cross-team, high-latency debugging for any production incident | Signing logic ran on access-restricted servers the team had no access to |
+| **EJB session-pool contention** | Long batch steps compete with other work for pool slots | Long-running, single-threaded batch steps hold pool connections for their entire duration — the pool has no concept of fairness |
+| **Split ownership** | Debugging needs coordination across teams | Signing logic lived in an application owned by another team |
 | **Architectural drift** | Deployment discipline ("never touch old code, only add") kept blast radius contained, but at a rising maintenance cost | A small, well-scoped integration organically became a critical dependency without ever being re-architected for that criticality |
 
 ### Key Elimination: Why Not Just Decouple Without Fully Splitting?
@@ -81,7 +73,7 @@ A single replacement monolith would have solved the ownership and pool problems 
 
 ## System Architecture: Two Mechanisms, Two Concerns
 
-Much like separating in-transit integrity from at-rest integrity in a signed-payments system, this redesign relies on **two distinct mechanisms solving two different problems** — and conflating them was exactly the old system's mistake.
+Much like separating in-transit integrity from at-rest integrity in a signed-payments system, this redesign relies on **two distinct mechanisms solving two different problems** — and conflating them is an easy mistake to make.
 
 ### 1\. The Processing Pipeline (Moving Transactions Forward)
 
@@ -269,9 +261,9 @@ Both surfaces run **simultaneously** — not sequentially deprecated — transla
     
 *   Rollback used **database-backed feature flags** throughout the codebase — including at the OAuth/routing layer — allowing traffic to flip back to the old path without a redeploy.
     
-*   Not everything went cleanly: both old and new paths stored **serialized Java objects** in the database, and objects serialized by the new service turned out to be incompatible with deserialization on the legacy side. Fixing it required touching the old EJB codebase — something the migration had otherwise avoided for its entire duration.
+*   One lesson for anyone running old and new paths side by side: if both store **serialized Java objects** in a shared database, check compatibility in both directions early. Fixing a mismatch later can mean touching the legacy codebase you were trying to leave alone.
     
-*   Total timeline: **12+ months**, with ~6 months specifically spent on the client-by-client rollout, executed by a team of 5 engineers working this alongside other commitments. The legacy EJB path is still live today, deprecated but not decommissioned.
+*   Total timeline: **about a year**, with roughly half of it spent on the client-by-client rollout. Plan for the rollout to take as long as the build.
     
 
 * * *
@@ -281,10 +273,10 @@ Both surfaces run **simultaneously** — not sequentially deprecated — transla
 | Metric | Outcome |
 | --- | --- |
 | Release cadence | 4× improvement (bimonthly → biweekly) |
-| Rollback rate | ~20% of prior levels |
-| EJB pool-exhaustion incidents | Zero since migration |
+| Rollback rate | Substantially lower |
+| EJB pool contention in batch | Removed by design |
 | Batch processing throughput | ~70% improvement |
-| Dev triage time per outage | ~1 hour saved, across 100–500 affected transactions |
+| Manual triage after failures | Largely replaced by auto-recovery |
 
 * * *
 
@@ -300,7 +292,7 @@ Worth stating precisely rather than reaching for the label: this is **not** data
     
 *   Deployment discipline ("never touch old code, only add") can contain blast radius, but it's a manual workaround for coupling, not a fix for it.
     
-*   Treat the "move transactions forward" pipeline and the "resolve ambiguous state" recovery engine as separate concerns — conflating them is what made the old system fragile.
+*   Treat the "move transactions forward" pipeline and the "resolve ambiguous state" recovery engine as separate concerns — conflating them makes a system fragile.
     
 *   You cannot outsource idempotency to a batch framework's restart semantics when the real source of truth for success lives in an external system you don't control.
     

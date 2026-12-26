@@ -21,7 +21,7 @@ tags: ["http-signatures", "payments"]
     
 *   Built idempotent retries with a client-generated correlation ID to prevent duplicate transfers during network timeouts.
     
-*   A background integrity job re-validates persisted HMACs; mismatches halt retries and raise alerts.
+*   Stored HMACs are re-validated before a retry; a mismatch halts it and raises an alert.
     
 *   Isolated currency-specific request construction behind a factory + strategy pattern, keeping core logic currency-agnostic.
     
@@ -82,7 +82,7 @@ HTTP Signatures (`draft-cavage-http-signatures-12`, later standardized as RFC 94
 
 The specification defines a **signing string** — a canonical, newline-separated concatenation of selected HTTP components — which is then signed and base64-encoded into the request headers.
 
-Here's what the signing string looks like for a typical transfer request — this exact string is what gets signed with your private key:
+Here's an illustrative signing string for a transfer request. Your provider's required headers and order will differ, but a string like this is what gets signed with your private key:
 
 ### Signing String
 
@@ -99,15 +99,13 @@ x-nonce: a3f9c21b-7e84-4d12-b001-9e5c3d8f0a72
 
 ```plaintext
 Authorization: Signature
-  keyId="payments-service-prod",
+  keyId="example-key-id",
   algorithm="hs2019",
   headers="(request-target) (created) host digest content-length x-nonce",
   signature="Base64(Signature(signing-string))"
 ```
 
-The header order in the signature string is a bilateral contract with the payment provider. Our agreed canonical order is:
-
-`(request-target)` → `(created)` → `host` → `digest` → `content-length` → `x-nonce`
+The header order in the signature string is a bilateral contract with the payment provider. Both sides must build the string in the same order, or verification fails.
 
 ### Component Breakdown
 
@@ -141,28 +139,17 @@ With that context established, here's how both mechanisms fit together in practi
 
 ## System Architecture
 
-We use two distinct signing mechanisms serving two different concerns.
+The design uses two distinct signing mechanisms serving two different concerns.
 
 ### 1\. HTTP Signatures (In Transit)
 
-The outbound request to the payment provider is signed using HTTP Signatures with an **asymmetric keypair** (e.g., Ed25519). The private key signs the signing string; the provider verifies with our public key. This provides non-repudiation — we cannot later deny having generated the request. The signature covers:
-
-*   `(request-target)`
-    
-*   `(created)`
-    
-*   `digest`
-    
-*   `x-nonce`
-    
-*   agreed headers
-    
+The outbound request to the payment provider is signed using HTTP Signatures with an **asymmetric keypair** (e.g., Ed25519). The private key signs the signing string; the provider verifies with our public key. This provides non-repudiation — the sender cannot later deny having generated the request. The signature covers the request line, a timestamp, the body digest, a nonce and any other headers both sides agree on.
 
 This protects the request while it traverses networks and intermediary infrastructure.
 
 ### 2\. HMAC Stored in the Database (At Rest)
 
-The business intent is independently signed with an **HMAC** (symmetric, shared only between our signing and verification services) and persisted alongside the transfer record.
+The business intent is independently signed with an **HMAC** (a symmetric key) and persisted alongside the transfer record. In simplified form, it covers:
 
 ```plaintext
 {

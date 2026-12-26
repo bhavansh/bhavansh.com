@@ -12,7 +12,7 @@ tags: ["state-machines", "webhooks"]
 
 *   Integrated a third-party payment provider with a dual-flow architecture (server-to-server token exchange + client-side browser SDK), where webhooks are the primary state update mechanism and polling is the fallback.
     
-*   Discovered that webhook delivery order does not guarantee event order — SUCCESS webhooks arrive before PROCESSING, FAILURE before PROCESSING — silently corrupting the raw provider status table while internal state guards rejected the bad transitions downstream.
+*   Webhook delivery order does not guarantee event order — SUCCESS can arrive before PROCESSING, and so can FAILURE — so any table that stores statuses without a guard can end up stale.
     
 *   Modelled payment states into three groups: **intermediate states**, **final success states**, and **final failure states** — and derived all valid transitions from group membership alone.
     
@@ -119,25 +119,25 @@ Note that final-to-same-final is treated as a no-op, not an error. A duplicate S
 
 * * *
 
-## What Broke Before This Model
+## What Breaks Without This Model
 
-Before the transition guard was applied uniformly to both tables, the raw provider status table was updated on every incoming webhook without validation.
+Suppose the transition guard protects only the internal table, and the raw provider status table is updated on every incoming webhook without validation.
 
-The failure scenario played out as follows:
+The failure scenario plays out as follows:
 
 ![Timeline: a SUCCESS webhook arrives first and both tables update. A late PROCESSING webhook then overwrites the provider table, while the guard keeps the internal table at COMPLETED. The provider table ends up stale.](./image5.png)
 
-The internal state was correct because the Java service layer already had transition guards. But the provider table had been overwritten to a stale state. Any process reading the provider table directly — monitoring queries, reconciliation jobs, support tooling — would see a payment stuck in PROCESSING that had already settled.
+The internal state stays correct because the service layer has transition guards. But the provider table has been overwritten to a stale state. Any process reading the provider table directly — monitoring queries, reconciliation jobs, support tooling — would see a payment stuck in PROCESSING that had already settled.
 
-The only way to reconstruct the actual sequence of events was to go through the state transition audit log manually and trace each webhook arrival by timestamp.
+Reconstructing the actual sequence of events then means tracing each webhook arrival by timestamp through an audit log.
 
-The internal guards held. The problem was that the provider table had no equivalent protection, so the corruption happened one layer above where the guards lived.
+The internal guards hold. The problem is that the provider table has no equivalent protection, so the stale state appears one layer above where the guards live.
 
 * * *
 
 ## The Fix: Transition Guards at Every Layer
 
-The fix was to apply the same group-based transition model to the provider status table, not just the internal one.
+The fix is to apply the same group-based transition model to the provider status table, not just the internal one.
 
 ### Layer 1 — DB Update Procedures
 
@@ -253,7 +253,7 @@ We fire an alert on every rejected transition (excluding idempotent duplicates).
     
 *   Model payment states by group — intermediate, final success, final failure — and derive allowed transitions from group membership. This is more maintainable than enumerating individual valid pairs, and makes it trivial to classify any new status correctly.
     
-*   Apply transition guards at every layer that stores payment state, not just the authoritative internal one. A raw provider status table with no guards will silently corrupt even when your internal table is protected.
+*   Apply transition guards at every layer that stores payment state, not just the authoritative internal one. A raw provider status table with no guards can go stale even when your internal table is protected.
     
 *   Idempotent transitions (final → same final) should be silent no-ops, not errors. Duplicate webhook delivery is expected behaviour, not a bug.
     
