@@ -32,6 +32,30 @@ const recentExperiments = experiments
   .sort((a, b) => b.data.startDate.getTime() - a.data.startDate.getTime())
   .slice(0, 3);
 
+const resumeUrl =
+  "https://drive.google.com/file/d/1To9h4AdAoV8XvEqtKeKRVt8IdHI3cqUU/view";
+
+const highlights = [
+  {
+    result: "4× faster releases",
+    detail:
+      "Split a legacy EJB monolith into four independently deployable modules.",
+    post: "decomposing-a-legacy-ejb-monolith-a-system-design-deep-dive",
+  },
+  {
+    result: "Hours to minutes",
+    detail:
+      "Built an internal admin platform that made routine developer tickets self-serve.",
+    post: "building-an-internal-admin-dashboard-with-htmx-and-thymeleaf",
+  },
+  {
+    result: "5 currencies, real time",
+    detail:
+      "Built a vendor-agnostic platform for real-time interbank payments.",
+    post: "http-signatures-in-real-time-payments",
+  },
+];
+
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
@@ -64,13 +88,28 @@ const homePath = getRelativeLocaleUrl(locale, "");
             Bhavansh Gupta
           </h1>
           <p>
-            Hi, I'm Bhavansh. I build software for a living and for fun. Welcome
-            to my little corner of the internet.
+            I'm a backend engineer working on payments and distributed systems.
           </p>
           <p class="mt-2">
-            I spend my time learning about system architecture, designing clean
-            APIs, and occasionally sharing my thoughts and personal projects
-            here.
+            At Interactive Brokers I build the systems that move client money:
+            bank transfers, card deposits and real-time payments. Here I write
+            about what I learned doing it, and what I build for fun.
+          </p>
+          <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-accent underline decoration-dashed underline-offset-4"
+            >
+              Résumé (PDF)
+            </a>
+            <a
+              href={getRelativeLocaleUrl(locale, "about")}
+              class="hover:text-accent underline decoration-dashed underline-offset-4"
+            >
+              More about me
+            </a>
           </p>
           {
             socials.length > 0 && (
@@ -84,6 +123,28 @@ const homePath = getRelativeLocaleUrl(locale, "");
           }
         </div>
       </div>
+    </section>
+
+    <section id="highlights" class="border-border border-b pt-12 pb-10">
+      <h2 class="text-2xl font-semibold tracking-wide">Selected Work</h2>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        {
+          highlights.map(({ result, detail, post }) => (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, `writings/${post}`)}
+                class="group border-border hover:border-accent flex h-full flex-col rounded-lg border p-4"
+              >
+                <h3 class="text-accent text-lg font-semibold">{result}</h3>
+                <p class="mt-2 grow text-sm">{detail}</p>
+                <span class="group-hover:text-accent mt-4 text-sm underline decoration-dashed underline-offset-4">
+                  How it worked
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     {
