@@ -19,7 +19,7 @@ Personally, the biggest changes were the addition of supplements in my food. Did
 I started with Avatar whey protein + Tata Neu whey (switched to their plant protein variant now) because it's cheaper. 
 On the diet side, I added more salads in my diet. (Note: always add fiber to your food, add isabgol if you have to, but don't cut carbs like an idiot without adequate fiber or else you are going to be shitting bricks or not shitting at all 🤣)
 
-My office is in Mumbai with a hybrid work setup, so when in Mumbai I do home workouts. I follow this video by Chloe Ting which was easy enough for me to follow at 110 kg. Earlier this would leave me tired enough to do nothing after that. Now at 103 kg I start with this workout and do some home exercises as well later on.
+My office is in Mumbai with a hybrid work setup, so when in Mumbai I do home workouts. I follow this video by Chloe Ting which was easy enough for me to follow at 110 kg. Earlier this would leave me tired enough to do nothing after that. Now at 97 kg I start with this workout and do some home exercises as well later on.
 <iframe width="560" height="315" src="https://www.youtube.com/embed/KRS57hx3o6E?si=qO_xsPNzs_rZsjqD" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 When at home I try to start my day with a light jogging of about 3km now (my earlier pace was horrendous like 9min/km, now it's down to an ok 7.5min/km). I couldn't run during the rainy season so now I'm trying to get on track. In the next 3 months my goal is to get my pace to be a comfortable 6.5 min/km, seems easy to say but you should see how tired I am after runs. Post that I try to squeeze in another 3km walk. So 6km in total, basically this is more of a time limit stuff for me. I try to wrap it up in under 1 hour, and as I get faster the distance will keep increasing.
@@ -44,4 +44,4 @@ Over time as you see these changes in your weight, physique and energy. As you s
 Running at over 100kg is a different ballgame, never run like a maniac, keep a consistent pace, if you feel you have very heavy breathing then take a rest. If you run too fast, you might end up hurting your knees. Keep short strides, it's actually better and burns more energy to do it this way than jumping and running like a monkey.
 
 ## Goals Now
-As I enter the new year in 2027, I will be weighing in double digits and will never enter triple-digit territory ever again.
+My goal was to enter 2027 weighing in double digits. I'm at 97 kg now, down from 113 kg in April, and I will never enter triple-digit territory ever again.

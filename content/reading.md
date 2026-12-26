@@ -7,8 +7,7 @@ https://lalitm.com/post/find-problems-staff-engineer/
 https://opeonikute.dev/posts/how-to-solve-hard-problems
 
 ## Designing Data-Intensive Applications
-DDIA is a great book that I bought in 2024 and still haven't read - my lazy ass. This won't be the case now. I plan on doing a full read of this book by Dec this year. 
-Will keep things posted here
+DDIA is a great book that I bought in 2024. I planned to finish it by December 2026 and didn't - my lazy ass.
 
 ## Thinking in Systems
-Bought in 2025, still waiting for me to pick it up and read, this too will be wrapped up by Dec this year.
+Bought in 2025. This too was supposed to be wrapped up by December 2026, and I didn't finish it either.
