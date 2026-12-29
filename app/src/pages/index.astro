@@ -8,7 +8,6 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Hero from "@/components/home/Hero.astro";
-import ProofCards from "@/components/home/ProofCards.astro";
 import SectionHeading from "@/components/home/SectionHeading.astro";
 import CurrentlyCard from "@/components/home/CurrentlyCard.astro";
 import ExperienceTimeline from "@/components/home/ExperienceTimeline.astro";
@@ -17,8 +16,10 @@ import ProjectCard from "@/components/home/ProjectCard.astro";
 import MoreProjectsCard from "@/components/home/MoreProjectsCard.astro";
 import WritingRows from "@/components/home/WritingRows.astro";
 import SayHello from "@/components/home/SayHello.astro";
+import FitnessStats from "@/components/FitnessStats.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getAbout, personSchema, RESUME_URL } from "@/lib/about";
+import { getFitness, weightLost, formatKg } from "@/lib/fitness";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -26,6 +27,13 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 const about = await getAbout();
 const resumeUrl = about.resumeUrl ?? RESUME_URL;
+
+const fitness = await getFitness();
+const lost = weightLost(fitness);
+const fitnessTitle =
+  lost !== undefined && lost > 0 && fitness.startDate
+    ? `Down ${formatKg(lost)} kg since ${fitness.startDate.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}, one run at a time`
+    : "Getting fitter, one run at a time";
 
 const latestPosts = getSortedPosts(await getCollection("writings")).slice(0, 4);
 
@@ -71,10 +79,6 @@ const jsonLd = [
     <Hero resumeUrl={resumeUrl} />
 
     <div class="wide-layout">
-      <section aria-label="Highlights" class="pb-16 md:pb-24">
-        <ProofCards />
-      </section>
-
       <section
         id="about"
         aria-labelledby="about-title"
@@ -169,6 +173,19 @@ const jsonLd = [
           </section>
         )
       }
+
+      <section
+        id="fitness"
+        aria-labelledby="fitness-title"
+        class="border-border border-t py-16 md:py-24"
+      >
+        <SectionHeading
+          label="Fitness"
+          title={fitnessTitle}
+          headingId="fitness-title"
+        />
+        <FitnessStats fitness={fitness} storyLink />
+      </section>
 
       {
         about.education.length > 0 && (

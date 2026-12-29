@@ -7,39 +7,22 @@ import Main from "@/components/Main.astro";
 import ImageLightbox from "@/components/ImageLightbox.astro";
 import config from "@/config";
 import { Image } from "astro:assets";
+import { getPanels, panelAlt as altFor } from "@/lib/panels";
 
-// Import all images
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/_content/my-corner-of-fun/**/*.{jpeg,jpg,png,webp,avif}",
-  { eager: true }
-);
+const panels = getPanels();
+const panelAlt = (index: number) => altFor(index, panels.length);
 
-// Prepare panels array
-const panels = Object.entries(images).map(([path, imgFn]) => {
-  const fileName = path.split("/").pop() || "";
-
-  return {
-    path,
-    fileName,
-    image: imgFn.default,
-  };
-});
-
-// Sort panels: newest first by filename (which are now unix timestamps)
-panels.sort((a, b) => b.fileName.localeCompare(a.fileName));
-
-// File names are timestamps or phone exports, so they make poor alt text
-const panelAlt = (index: number) =>
-  `Manga panel ${index + 1} of ${panels.length}`;
+const title = "Panels";
+const description = "Manga panels and quotes I keep coming back to.";
 ---
 
-<Layout title={`My Corner of Fun | ${config.site.title}`}>
+<Layout title={`${title} | ${config.site.title}`} description={description}>
   <Header />
   <Breadcrumb />
 
   <Main
-    pageTitle="My Corner of Fun"
-    pageDesc="A collection of fun manga snapshots, quotes, and visuals."
+    pageTitle={title}
+    pageDesc={description}
     label={`Gallery · ${panels.length} panels`}
   >
     <div class="columns-1 gap-4 sm:columns-2 md:columns-3">

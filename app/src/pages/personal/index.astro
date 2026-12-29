@@ -1,83 +1,289 @@
 ---
+/**
+ * Personal: an index with a live preview. On md+ screens a list of four big
+ * links sits on the left and a sticky pane on the right previews whichever
+ * item is hovered or focused (Thoughts by default). On small screens each
+ * item shows its preview inline. Without JS the first preview stays visible
+ * and every link still works.
+ */
+import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Main from "@/components/Main.astro";
-import Breadcrumbs from "@/components/Breadcrumb.astro";
+import PersonalPreview, {
+  type PreviewData,
+} from "@/components/personal/PersonalPreview.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getLatestNow } from "@/lib/about";
+import { getFitness, formatDayShort, formatKg } from "@/lib/fitness";
+import { getPanels } from "@/lib/panels";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
+const href = (path: string) => getRelativeLocaleUrl(locale, path);
 
-const links = [
+const thoughts = getSortedPosts(
+  await getCollection("thoughts", ({ data }) => !data.draft)
+);
+const latestThought = thoughts[0];
+const panels = getPanels();
+const fitness = await getFitness();
+const latestNow = await getLatestNow();
+
+type Item = { key: string; title: string; meta: string; preview: PreviewData };
+
+const items: Item[] = [
   {
-    path: "thoughts",
+    key: "thoughts",
     title: "Thoughts",
-    desc: "Where I'll be writing my mind.",
+    meta: latestThought
+      ? `${thoughts.length} ${thoughts.length === 1 ? "entry" : "entries"} · latest ${formatDayShort(latestThought.data.pubDatetime)}`
+      : "Coming soon",
+    preview: {
+      kind: "thoughts",
+      href: href("thoughts"),
+      latest: latestThought && {
+        title: latestThought.data.title,
+        description: latestThought.data.description,
+        date: latestThought.data.pubDatetime,
+        href: getPostUrl(
+          latestThought.id,
+          latestThought.filePath,
+          locale,
+          "thoughts"
+        ),
+        cover: latestThought.data.cover,
+      },
+    },
   },
   {
-    path: "reading",
-    title: "Reading",
-    desc: "Books I am currently reading or have recently finished.",
+    key: "panels",
+    title: "Panels",
+    meta: `${panels.length} ${panels.length === 1 ? "panel" : "panels"}`,
+    preview: {
+      kind: "panels",
+      href: href("panels"),
+      panels: panels.slice(0, 4),
+      total: panels.length,
+    },
   },
   {
-    path: "my-corner-of-fun",
-    title: "My Corner of Fun",
-    desc: "A collection of fun manga snapshots, quotes, and visuals.",
-  },
-  {
-    path: "fitness",
+    key: "fitness",
     title: "Fitness",
-    desc: "My fitness journey and current routines.",
+    meta:
+      fitness.startWeight !== undefined && fitness.currentWeight !== undefined
+        ? `${formatKg(fitness.startWeight)} → ${formatKg(fitness.currentWeight)} kg`
+        : "Story and routine",
+    preview: {
+      kind: "fitness",
+      href: href("fitness"),
+      startWeight: fitness.startWeight,
+      currentWeight: fitness.currentWeight,
+      startDate: fitness.startDate,
+      pace: fitness.pace,
+    },
   },
   {
-    path: "now",
+    key: "now",
     title: "Now",
-    desc: "What I am focused on at this exact moment in time.",
+    meta: latestNow
+      ? `Updated ${formatDayShort(latestNow.date)}`
+      : "What I'm up to",
+    preview: {
+      kind: "now",
+      href: href("now"),
+      latest: latestNow && {
+        date: latestNow.date,
+        dateStr: latestNow.dateStr,
+        heading: latestNow.heading,
+      },
+    },
   },
-].map(link => ({ ...link, href: getRelativeLocaleUrl(locale, link.path) }));
+];
+
+const description =
+  "What I do when I'm not moving money around: thoughts, panels, fitness and what I'm up to now.";
 ---
 
-<Layout title={`Personal | ${config.site.title}`}>
+<Layout title={`Personal | ${config.site.title}`} description={description}>
   <Header activeNav="personal" />
-  <Breadcrumbs />
-  <Main
-    pageTitle="Personal"
-    pageDesc="A collection of personal interests and ongoing activities."
-    label={`Personal · ${links.length} sections`}
+
+  <main
+    id="main-content"
+    data-backUrl={Astro.url.pathname}
+    class="wide-layout pb-8"
   >
-    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {
-        links.map(link => (
-          <li>
-            <a
-              href={link.href}
-              class:list={[
-                "group border-border bg-background rounded-card relative flex h-full flex-col gap-2 overflow-hidden border p-5",
-                "hover:shadow-soft transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
-                "before:bg-accent before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:origin-left before:scale-x-0 before:transition-transform before:duration-300 hover:before:scale-x-100 focus-visible:before:scale-x-100",
-              ]}
-            >
-              <span class="ledger text-muted-foreground text-xs">
-                /{link.path}
-              </span>
-              <span class="text-foreground group-hover:text-accent flex items-center justify-between gap-2 text-lg font-semibold tracking-[-0.01em] transition-colors">
-                {link.title}
+    <header class="pt-10 pb-10 md:pt-16 md:pb-14">
+      <p
+        class="text-muted-foreground flex items-center gap-3 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+      >
+        <span aria-hidden="true" class="bg-accent size-2"></span>
+        Personal
+      </p>
+      <h1
+        class="mt-4 text-4xl font-bold tracking-[-0.04em] text-balance sm:text-5xl"
+      >
+        Off the clock<span class="text-accent">.</span>
+      </h1>
+      <p class="text-muted-foreground mt-3 max-w-2xl text-lg">
+        {description}
+      </p>
+    </header>
+
+    <div
+      data-personal-index
+      class="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20"
+    >
+      <ul class="border-border border-t">
+        {
+          items.map((item, i) => (
+            <li class="border-border border-b">
+              <a
+                href={href(item.key)}
+                data-preview-target={item.key}
+                data-current={i === 0 ? "true" : undefined}
+                class="pi-link group relative block rounded-sm py-6 md:py-7"
+              >
                 <span
                   aria-hidden="true"
-                  class="text-accent -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:rotate-180"
-                >
-                  &rarr;
+                  class="pi-bar bg-accent absolute start-0 top-1/2 hidden h-10 w-1.5 rounded-full md:block"
+                />
+                <span class="pi-text block">
+                  <span class="pi-title block text-[2.5rem] leading-none font-semibold tracking-[-0.035em] lg:text-[3rem]">
+                    {item.title}
+                  </span>
+                  <span class="text-muted-foreground mt-2.5 block font-mono text-xs tabular-nums">
+                    {item.meta}
+                  </span>
                 </span>
-              </span>
-              <span class="text-muted-foreground text-[15px] leading-relaxed">
-                {link.desc}
-              </span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Main>
+              </a>
+              <div class="border-border bg-surface rounded-card mb-6 border p-5 md:hidden">
+                <PersonalPreview data={item.preview} compact />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="hidden md:block">
+        <div
+          class="border-border bg-surface rounded-card shadow-soft sticky top-24 grid border p-6 lg:p-7"
+        >
+          {
+            items.map((item, i) => (
+              <div
+                data-preview={item.key}
+                data-active={i === 0 ? "true" : "false"}
+                aria-hidden={i === 0 ? undefined : "true"}
+                class="pi-preview [grid-area:1/1]"
+              >
+                <PersonalPreview data={item.preview} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+
   <Footer />
 </Layout>
+
+<style>
+  /* Index links: accent title and a red bar that slides in from the left on
+     hover, focus and for the item whose preview is showing (md+ only). */
+  .pi-title,
+  .pi-text {
+    transition:
+      color 150ms ease,
+      transform 200ms ease;
+  }
+  .pi-link:hover .pi-title,
+  .pi-link:focus-visible .pi-title {
+    color: var(--accent);
+  }
+  .pi-bar {
+    opacity: 0;
+    transform: translate(-0.75rem, -50%);
+    transition:
+      opacity 150ms ease,
+      transform 200ms ease;
+  }
+  @media (min-width: 48rem) {
+    .pi-link[data-current="true"] .pi-title {
+      color: var(--accent);
+    }
+    .pi-link:hover .pi-text,
+    .pi-link:focus-visible .pi-text,
+    .pi-link[data-current="true"] .pi-text {
+      transform: translateX(1.5rem);
+    }
+    .pi-link:hover .pi-bar,
+    .pi-link:focus-visible .pi-bar,
+    .pi-link[data-current="true"] .pi-bar {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  /* Stacked previews cross-fade; inactive ones are hidden from focus too. */
+  .pi-preview {
+    transition:
+      opacity 150ms ease,
+      visibility 150ms;
+  }
+  .pi-preview[data-active="false"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pi-title,
+    .pi-text,
+    .pi-bar,
+    .pi-preview {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function setupPersonalIndex() {
+    const root = document.querySelector<HTMLElement>("[data-personal-index]");
+    if (!root || root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const links = root.querySelectorAll<HTMLElement>("[data-preview-target]");
+    const previews = root.querySelectorAll<HTMLElement>("[data-preview]");
+
+    const show = (key: string) => {
+      previews.forEach(preview => {
+        const active = preview.dataset.preview === key;
+        preview.dataset.active = active ? "true" : "false";
+        if (active) preview.removeAttribute("aria-hidden");
+        else preview.setAttribute("aria-hidden", "true");
+      });
+      links.forEach(link => {
+        if (link.dataset.previewTarget === key) link.dataset.current = "true";
+        else delete link.dataset.current;
+      });
+    };
+
+    links.forEach(link => {
+      const key = link.dataset.previewTarget;
+      if (!key) return;
+      link.addEventListener("pointerenter", () => show(key));
+      link.addEventListener("focus", () => show(key));
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupPersonalIndex);
+
+  document.addEventListener("astro:page-load", () => {
+    const backUrl = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset?.backurl;
+    if (backUrl) sessionStorage.setItem("backUrl", backUrl);
+  });
+</script>

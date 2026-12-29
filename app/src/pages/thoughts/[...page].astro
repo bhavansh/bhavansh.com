@@ -5,7 +5,7 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
-import Card from "@/components/Card.astro";
+import ThoughtRow from "@/components/ThoughtRow.astro";
 import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
@@ -34,7 +34,7 @@ const t = useTranslations(locale);
     label={`Thoughts · ${page.total} ${page.total === 1 ? "entry" : "entries"}`}
   >
     <ul>
-      {page.data.map(data => <Card {...data} />)}
+      {page.data.map(entry => <ThoughtRow {...entry} />)}
     </ul>
   </Main>
 

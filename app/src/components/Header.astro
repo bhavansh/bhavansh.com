@@ -4,6 +4,7 @@ import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconX from "@/assets/icons/IconX.svg";
 import Logo from "./Logo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { stripBase, stripLocale } from "@/utils/withBase";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -117,6 +118,7 @@ const searchActive = isActive("/search");
           </a>
         )
       }
+      {features.lightAndDarkMode ? <ThemeToggle /> : null}
       <button
         id="menu-btn"
         type="button"

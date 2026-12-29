@@ -132,7 +132,7 @@ async function prependLog(fileRelative, header) {
       content += '\n\n## Log\n';
       insertIndex = content.length;
     }
-  } else if (fileRelative === 'reading.md' || fileRelative === 'now.md') {
+  } else if (fileRelative === 'now.md') {
     // Just after frontmatter or comments at top
     const commentEnd = content.lastIndexOf('-->');
     if (commentEnd !== -1 && commentEnd > insertIndex) {
@@ -145,12 +145,6 @@ async function prependLog(fileRelative, header) {
   
   await fs.writeFile(file, `${before}\n\n${newEntry}${after}`);
   console.log(`Added entry to ${file}`);
-}
-
-async function addReading() {
-  const title = await ask('Title: ');
-  const header = `## ${title}`;
-  await prependLog('reading.md', header);
 }
 
 async function addNow() {
@@ -203,7 +197,7 @@ async function addPanel() {
   
   const now = Date.now();
   const newName = `${now}${ext}`;
-  const outDir = path.join(CONTENT_DIR, 'my-corner-of-fun');
+  const outDir = path.join(CONTENT_DIR, 'panels');
   await fs.mkdir(outDir, { recursive: true });
   
   const outPath = path.join(outDir, newName);
@@ -217,11 +211,10 @@ What would you like to add?
 1. Article (Writing)
 2. Thought
 3. Experiment
-4. Reading item
-5. Now update
-6. Fitness log
-7. Fitness image
-8. Panel (Image with optional caption)
+4. Now update
+5. Fitness log
+6. Fitness image
+7. Panel (manga panel or quote image)
 `);
 
   const choice = await ask('> ');
@@ -231,11 +224,10 @@ What would you like to add?
       case '1': await addWriting(); break;
       case '2': await addThought(); break;
       case '3': await addExperiment(); break;
-      case '4': await addReading(); break;
-      case '5': await addNow(); break;
-      case '6': await addFitnessLog(); break;
-      case '7': await addFitnessImage(); break;
-      case '8': await addPanel(); break;
+      case '4': await addNow(); break;
+      case '5': await addFitnessLog(); break;
+      case '6': await addFitnessImage(); break;
+      case '7': await addPanel(); break;
       default: console.log('Invalid choice');
     }
   } catch (err) {

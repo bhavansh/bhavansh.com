@@ -5,7 +5,7 @@ description: "My career, resume, and a bit about me."
 
 Hi, I'm Bhavansh Gupta. I'm a software engineer who enjoys building robust backend systems, clean APIs, and tinkering around a little. 
 
-I'm currently focused on distributed systems, systems at scale and learning new things on the go. Outside of work, I enjoy reading, running & weightlifting, and tinkering with ideas I find interesting.
+I'm currently focused on distributed systems, systems at scale and learning new things on the go. Outside of work, I enjoy reading, running & gym workouts, and tinkering with ideas I find interesting.
 
 [Download my Resume (PDF)](https://drive.google.com/file/d/1To9h4AdAoV8XvEqtKeKRVt8IdHI3cqUU/view)
 
@@ -38,5 +38,5 @@ Wrote automation scripts for deployment and testing that cut testing time by 30%
 
 ## Education
 
-## 2018-08-01 · Bachelor's degree in [Branch] at [College name]
-[Add your degree, college and graduation year.]
+## 2022-01-01 · B.E. in Computer Engineering at Pimpri Chinchwad College of Engineering (PCCOE)
+Savitribai Phule Pune University.

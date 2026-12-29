@@ -1,0 +1,204 @@
+---
+/**
+ * Body of one preview on the Personal page. Rendered twice per item: in the
+ * sticky pane on desktop and inline under the item on mobile.
+ */
+import { Image } from "astro:assets";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { formatDayShort, formatKg, formatMonthLong } from "@/lib/fitness";
+import type { Panel } from "@/lib/panels";
+
+export type PreviewData =
+  | {
+      kind: "thoughts";
+      href: string;
+      latest?: {
+        title: string;
+        description?: string;
+        date: Date;
+        href: string;
+        cover?: ImageMetadata;
+      };
+    }
+  | { kind: "panels"; href: string; panels: Panel[]; total: number }
+  | {
+      kind: "fitness";
+      href: string;
+      startWeight?: number;
+      currentWeight?: number;
+      startDate?: Date;
+      pace?: { from?: string; now?: string; target?: string };
+    }
+  | {
+      kind: "now";
+      href: string;
+      latest?: { date: Date; dateStr: string; heading: string };
+    };
+
+type Props = { data: PreviewData; compact?: boolean };
+const { data, compact = false } = Astro.props;
+
+const labelClass =
+  "text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase";
+const linkClass =
+  "group/link text-accent mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium";
+const arrowClass =
+  "size-4 transition-transform group-hover/link:translate-x-0.5";
+---
+
+{
+  data.kind === "thoughts" &&
+    (data.latest ? (
+      <div>
+        <p class={labelClass}>Latest thought</p>
+        {data.latest.cover && (
+          <Image
+            src={data.latest.cover}
+            alt=""
+            width={640}
+            height={400}
+            widths={[320, 640]}
+            sizes="(min-width: 768px) 28rem, 100vw"
+            class:list={[
+              "border-border mt-4 w-full rounded-[10px] border object-cover",
+              compact ? "aspect-[16/9]" : "aspect-[16/10]",
+            ]}
+          />
+        )}
+        <p class="text-accent mt-4 font-mono text-xs tabular-nums">
+          <time datetime={data.latest.date.toISOString()}>
+            {formatDayShort(data.latest.date)}
+          </time>
+        </p>
+        <p class="mt-1.5 text-xl leading-snug font-semibold tracking-[-0.02em]">
+          {data.latest.title}
+        </p>
+        {data.latest.description && (
+          <p class="text-muted-foreground mt-1.5 text-[15px] leading-relaxed">
+            {data.latest.description}
+          </p>
+        )}
+        <a href={data.latest.href} class={linkClass}>
+          Read it
+          <IconArrowRight aria-hidden="true" class={arrowClass} />
+        </a>
+      </div>
+    ) : (
+      <p class="text-muted-foreground text-sm">Nothing written yet.</p>
+    ))
+}
+
+{
+  data.kind === "panels" &&
+    (data.panels.length > 0 ? (
+      <div>
+        <p class={labelClass}>Newest panels</p>
+        <ul class="mt-4 grid grid-cols-2 gap-2">
+          {data.panels.map((panel, i) => (
+            <li>
+              <Image
+                src={panel.image}
+                alt={`Manga panel ${i + 1} of ${data.total}`}
+                width={320}
+                height={320}
+                widths={[160, 320]}
+                sizes="(min-width: 768px) 14rem, 50vw"
+                class="border-border bg-muted aspect-square w-full rounded-[10px] border object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+        <a href={data.href} class={linkClass}>
+          See all {data.total} panels
+          <IconArrowRight aria-hidden="true" class={arrowClass} />
+        </a>
+      </div>
+    ) : (
+      <p class="text-muted-foreground text-sm">No panels yet.</p>
+    ))
+}
+
+{
+  data.kind === "fitness" && (
+    <div>
+      <p class={labelClass}>Weight</p>
+      {data.startWeight !== undefined && data.currentWeight !== undefined ? (
+        <>
+          <p class="mt-3 font-mono text-[2.75rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+            {formatKg(data.startWeight)}
+            <span aria-hidden="true" class="text-accent">
+              →
+            </span>
+            <span class="sr-only">to</span>
+            {formatKg(data.currentWeight)}
+            <span class="text-muted-foreground text-[0.45em] font-medium tracking-normal">
+              kg
+            </span>
+          </p>
+          {data.startDate && (
+            <p class="text-muted-foreground mt-2 text-sm">
+              since {formatMonthLong(data.startDate)}
+            </p>
+          )}
+        </>
+      ) : (
+        <p class="text-muted-foreground mt-3 text-sm">
+          The story, the routine and what's next.
+        </p>
+      )}
+      {(data.pace?.from || data.pace?.now) && (
+        <div class="border-border mt-5 border-t pt-4">
+          <p class={labelClass}>Running pace</p>
+          <p class="mt-1.5 font-mono text-sm tabular-nums">
+            {data.pace.from && (
+              <>
+                {data.pace.from}
+                <span aria-hidden="true" class="text-accent">
+                  {" "}
+                  →{" "}
+                </span>
+                <span class="sr-only"> to </span>
+              </>
+            )}
+            {data.pace.now} min/km
+            {data.pace.target && (
+              <span class="text-muted-foreground">
+                {" "}
+                · target {data.pace.target}
+              </span>
+            )}
+          </p>
+        </div>
+      )}
+      <a href={data.href} class={linkClass}>
+        Read the full story
+        <IconArrowRight aria-hidden="true" class={arrowClass} />
+      </a>
+    </div>
+  )
+}
+
+{
+  data.kind === "now" &&
+    (data.latest ? (
+      <div>
+        <p class={labelClass}>Latest update</p>
+        <p class="text-accent mt-4 font-mono text-xs tabular-nums">
+          <time datetime={data.latest.dateStr}>
+            {formatDayShort(data.latest.date)}
+          </time>
+        </p>
+        {data.latest.heading && (
+          <p class="mt-1.5 text-xl leading-snug font-semibold tracking-[-0.02em]">
+            {data.latest.heading}
+          </p>
+        )}
+        <a href={data.href} class={linkClass}>
+          More on /now
+          <IconArrowRight aria-hidden="true" class={arrowClass} />
+        </a>
+      </div>
+    ) : (
+      <p class="text-muted-foreground text-sm">Nothing posted yet.</p>
+    ))
+}

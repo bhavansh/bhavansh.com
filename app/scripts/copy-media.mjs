@@ -16,7 +16,7 @@ async function copyMedia() {
   await fs.mkdir(ASSETS_OUT_DIR, { recursive: true });
   
   // List of directories in content/ to search for images
-  const mediaDirs = ['fitness', 'my-corner-of-fun', 'experiments'];
+  const mediaDirs = ['fitness', 'panels', 'experiments'];
   const extensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif'];
 
   // Clean public/fitness if it exists
@@ -38,7 +38,7 @@ async function copyMedia() {
       continue; // Skip if directory doesn't exist
     }
 
-    await copyFiles(srcDir, destDir, extensions, dir === 'my-corner-of-fun');
+    await copyFiles(srcDir, destDir, extensions, dir === 'panels');
   }
   
   console.log('Media copy complete.');

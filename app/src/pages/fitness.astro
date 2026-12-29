@@ -4,34 +4,13 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import config from "@/config";
-import { parseNowEntries } from "@/lib/changelog";
+import FitnessStats from "@/components/FitnessStats.astro";
 import ChangelogTimeline from "@/components/ChangelogTimeline.astro";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import config from "@/config";
+import { getFitness } from "@/lib/fitness";
 
-import fitnessRaw from "../../../content/fitness.md?raw";
-
-// Parse frontmatter manually since we're using raw import
-const fmMatch = fitnessRaw.match(/^---\n([\s\S]*?)\n---/);
-let title = "Fitness";
-let description = "Tracking habits, changes, and consistency over time.";
-if (fmMatch) {
-  const fm = fmMatch[1];
-  const tMatch = fm.match(/title:\s*"(.*?)"/);
-  if (tMatch) title = tMatch[1];
-  const dMatch = fm.match(/description:\s*"(.*?)"/);
-  if (dMatch) description = dMatch[1];
-}
-
-// Split the file at "## Log" or similar if needed. For now just topPart and entries
-const parts = fitnessRaw.split(/^## Log\s*$/m);
-const topPart = parts[0].replace(/^---\n[\s\S]*?\n---\n/, ""); // strip frontmatter
-const logPart = parts[1] ? parts[1].trim() : "";
-
-const processor = await createMarkdownProcessor();
-const topHtml = (await processor.render(topPart)).code;
-
-const entries = logPart ? await parseNowEntries(logPart, "fitness.md") : [];
+const fitness = await getFitness();
+const { title, description, storyHtml, log: entries } = fitness;
 ---
 
 <Layout title={`${title} | ${config.site.title}`} description={description}>
@@ -40,7 +19,9 @@ const entries = logPart ? await parseNowEntries(logPart, "fitness.md") : [];
   <Breadcrumb />
 
   <Main pageTitle={title} pageDesc={description} label="Fitness · Log">
-    <div class="app-prose max-w-none" set:html={topHtml} />
+    <FitnessStats fitness={fitness} class="mb-12" />
+
+    <div class="app-prose max-w-none" set:html={storyHtml} />
 
     {
       entries.length > 0 && (

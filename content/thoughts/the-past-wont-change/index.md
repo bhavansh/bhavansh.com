@@ -4,6 +4,7 @@ description: "We live in the present"
 pubDatetime: 2026-10-18T14:30:00.000Z
 draft: false
 tags: ["thoughts"]
+cover: ./1.jpeg
 ---
 
 It's weird how we humans are wired. We constantly find ourselves thinking about what our lives could have been if we had made certain choices at certain times. Our minds wander, reliving hundreds of different realities that could have spawned from that one decision we regret. Funnily enough, some of those decisions were never even ours to begin with, yet we keep carrying regrets for the outcomes.

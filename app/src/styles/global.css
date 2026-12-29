@@ -58,28 +58,38 @@
 }
 
 @layer components {
-  /* Monogram logo: 3D flip when the theme is toggled (see scripts/theme.ts) */
-  .logo-mark {
-    transform-style: preserve-3d;
-    perspective: 400px;
+  /* Monogram logo: a quick tilt and spring back when the theme is toggled
+     (see scripts/theme.ts). No 3D, so the letters never read mirrored. */
+  .logo-mark.is-toggling {
+    animation: logo-tilt 500ms ease-out;
   }
-  .logo-mark.is-flipping {
-    animation: logo-flip 450ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  /* A 180deg turn: the mark goes edge-on, swaps sides at the halfway point
-     (so the letters never read mirrored) and lands face-up again. */
-  @keyframes logo-flip {
+  @keyframes logo-tilt {
     0% {
-      transform: rotateY(0deg);
+      transform: rotate(0deg);
     }
-    50% {
-      transform: rotateY(90deg);
+    35% {
+      transform: rotate(-14deg) scale(0.96);
     }
-    50.01% {
-      transform: rotateY(-90deg);
+    70% {
+      transform: rotate(4deg);
     }
     100% {
-      transform: rotateY(0deg);
+      transform: rotate(0deg);
+    }
+  }
+
+  /* Theme toggle icon: the new icon spins in */
+  .theme-toggle.is-toggling .theme-toggle-icon {
+    animation: theme-icon-spin 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes theme-icon-spin {
+    0% {
+      transform: rotate(-90deg) scale(0.6);
+      opacity: 0.4;
+    }
+    100% {
+      transform: rotate(0deg) scale(1);
+      opacity: 1;
     }
   }
 

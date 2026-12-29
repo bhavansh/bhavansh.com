@@ -1,0 +1,88 @@
+---
+/**
+ * Journal-style row for the Thoughts list: a big mono date block on the
+ * left (day large, month and year small), title and description in the
+ * middle and, when the post sets `cover`, a small thumbnail on the right.
+ */
+import { type CollectionEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
+import config from "@/config";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type Props = CollectionEntry<"thoughts">;
+
+const { id, data, filePath, collection } = Astro.props;
+const { remarkPluginFrontmatter } = await render(Astro.props);
+const { title, description, pubDatetime, cover, timezone: postTz } = data;
+
+const date = dayjs(pubDatetime).tz(postTz ?? config.site.timezone);
+---
+
+<li class="border-border border-b first:border-t">
+  <a
+    href={getPostUrl(id, filePath, Astro.currentLocale, collection)}
+    class="group grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-x-5 gap-y-4 rounded-sm py-7 focus-visible:outline-offset-4 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-x-7 sm:py-9"
+  >
+    <time
+      datetime={date.toISOString()}
+      class="border-border flex flex-col border-e pe-4 font-mono tabular-nums sm:pe-6"
+    >
+      <span
+        class="group-hover:text-accent text-[2.5rem] leading-none font-semibold tracking-[-0.05em] transition-colors sm:text-[3.25rem]"
+      >
+        {date.format("DD")}
+      </span>
+      <span
+        class="text-muted-foreground mt-2 text-[11px] font-medium tracking-[0.12em] uppercase"
+      >
+        {date.format("MMM")}
+        <span class="block">{date.format("YYYY")}</span>
+      </span>
+    </time>
+
+    <div class="min-w-0 pt-0.5">
+      <h2
+        transition:name={toTransitionName(id)}
+        class="text-foreground group-hover:text-accent text-xl leading-snug font-semibold tracking-[-0.02em] text-balance transition-colors sm:text-2xl"
+      >
+        {title}
+      </h2>
+      {
+        description && (
+          <p class="text-muted-foreground mt-2 text-[15px] leading-relaxed sm:text-base">
+            {description}
+          </p>
+        )
+      }
+      <p
+        class="text-muted-foreground ledger mt-3 flex items-center gap-2 text-xs"
+      >
+        {remarkPluginFrontmatter.readingTime}
+        <span
+          aria-hidden="true"
+          class="text-accent -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 rtl:rotate-180"
+          >&rarr;</span
+        >
+      </p>
+    </div>
+
+    {
+      cover && (
+        <Image
+          src={cover}
+          alt=""
+          width={192}
+          height={192}
+          class="border-border col-start-2 size-20 rounded-[10px] border object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100 sm:col-start-3 sm:row-start-1 sm:size-24"
+        />
+      )
+    }
+  </a>
+</li>

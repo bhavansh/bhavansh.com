@@ -2,7 +2,7 @@ const THEME_KEY = "theme";
 const LIGHT = "light";
 const DARK = "dark";
 const TOGGLE_SELECTOR = "[data-theme-toggle], #theme-btn";
-const FLIP_CLASS = "is-flipping";
+const ANIMATE_CLASS = "is-toggling";
 
 function getPreferredTheme(): string {
   const stored = localStorage.getItem(THEME_KEY);
@@ -43,21 +43,21 @@ function reflect(): void {
     ?.setAttribute("content", bg);
 }
 
-function flip(el: HTMLElement): void {
+// Small playful animation on the clicked control (logo tilt or icon spin,
+// see global.css). Skipped entirely under reduced motion.
+function animate(el: HTMLElement): void {
   if (reducedMotion.matches) return;
-  el.classList.remove(FLIP_CLASS);
+  el.classList.remove(ANIMATE_CLASS);
   // Force a reflow so the animation restarts on rapid clicks.
   void el.offsetWidth;
-  el.classList.add(FLIP_CLASS);
-  el.addEventListener("animationend", () => el.classList.remove(FLIP_CLASS), {
-    once: true,
-  });
+  el.classList.add(ANIMATE_CLASS);
+  window.setTimeout(() => el.classList.remove(ANIMATE_CLASS), 600);
 }
 
 function onToggleClick(event: Event): void {
   themeValue = themeValue === LIGHT ? DARK : LIGHT;
   persist();
-  flip(event.currentTarget as HTMLElement);
+  animate(event.currentTarget as HTMLElement);
 }
 
 function setup(): void {

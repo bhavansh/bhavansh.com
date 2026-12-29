@@ -1,0 +1,379 @@
+---
+/**
+ * Fitness stats block (home page and top of /fitness). Every number comes
+ * from the frontmatter of content/fitness.md; blocks whose fields are
+ * missing are simply left out. Uses a container query so it lays out well
+ * both in the wide home column and the narrow /fitness column.
+ */
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import {
+  formatDayShort,
+  formatKg,
+  formatMonthLong,
+  goalReached,
+  weightLost,
+  type FitnessData,
+} from "@/lib/fitness";
+import { formatMonthShort } from "@/lib/about";
+import config from "@/config";
+
+type Props = {
+  fitness: FitnessData;
+  /** Show the "Read the full story" link to /fitness (home page). */
+  storyLink?: boolean;
+  class?: string;
+};
+
+const { fitness, storyLink = false, class: className } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+
+const {
+  startWeight,
+  currentWeight,
+  startDate,
+  updatedDate,
+  goal,
+  routine,
+  pace,
+  bestMetrics,
+} = fitness;
+
+const hasWeight = startWeight !== undefined && currentWeight !== undefined;
+const lost = weightLost(fitness);
+const reached = goalReached(fitness);
+
+// Slim trend graphic: start and current points joined by a line, plus a
+// dashed guide at 100 kg (the "double digits" line) when it is in range.
+const W = 320;
+const H = 96;
+const PAD_X = 12;
+const PAD_Y = 14;
+const GUIDE_KG = 100;
+let chart:
+  | {
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      guideY?: number;
+      area: string;
+    }
+  | undefined;
+if (hasWeight) {
+  const top = Math.max(startWeight, currentWeight, GUIDE_KG) + 1;
+  const bottom = Math.min(startWeight, currentWeight, GUIDE_KG) - 3;
+  const y = (kg: number) =>
+    Math.round((PAD_Y + ((top - kg) / (top - bottom)) * (H - PAD_Y * 2)) * 10) /
+    10;
+  const x1 = PAD_X;
+  const x2 = W - PAD_X;
+  const y1 = y(startWeight);
+  const y2 = y(currentWeight);
+  chart = {
+    x1,
+    y1,
+    x2,
+    y2,
+    guideY: y(GUIDE_KG),
+    area: `M${x1} ${y1} L${x2} ${y2} L${x2} ${H} L${x1} ${H} Z`,
+  };
+}
+
+const chartLabel = hasWeight
+  ? `Weight went from ${formatKg(startWeight)} kg${startDate ? ` in ${formatMonthLong(startDate)}` : ""} to ${formatKg(currentWeight)} kg${updatedDate ? ` in ${formatMonthLong(updatedDate)}` : ""}. The dashed line marks 100 kg.`
+  : "";
+const gradientId = "fitness-trend-fill";
+
+const hasPace = !!(pace?.from || pace?.now);
+const hasSide = hasPace || routine.length > 0 || !!goal;
+---
+
+<div class:list={["@container", className]}>
+  <div
+    class:list={[
+      "grid gap-4",
+      hasWeight && hasSide && "@2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
+    ]}
+  >
+    {
+      hasWeight && chart && (
+        <div class="border-border bg-surface rounded-card border p-5 sm:p-6">
+          <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+            Weight
+          </p>
+          <p class="mt-3 font-mono text-[clamp(2.25rem,8cqw,3.25rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+            {formatKg(startWeight)}
+            <span aria-hidden="true" class="text-accent">
+              →
+            </span>
+            <span class="sr-only">to</span>
+            {formatKg(currentWeight)}
+            <span class="text-muted-foreground text-[0.45em] font-medium tracking-normal">
+              kg
+            </span>
+          </p>
+          <p class="text-muted-foreground mt-2 text-sm">
+            {startDate && <>since {formatMonthLong(startDate)}</>}
+            {lost !== undefined && lost > 0 && (
+              <>
+                {startDate ? " · " : ""}
+                <span class="text-foreground font-medium">
+                  −{formatKg(lost)} kg
+                </span>
+              </>
+            )}
+          </p>
+
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            role="img"
+            aria-label={chartLabel}
+            class="mt-5 block h-auto w-full overflow-visible"
+          >
+            <defs>
+              <linearGradient
+                id={gradientId}
+                class="text-accent"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="0%"
+                  stop-color="currentColor"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="100%"
+                  stop-color="currentColor"
+                  stop-opacity="0"
+                />
+              </linearGradient>
+            </defs>
+            {chart.guideY !== undefined && (
+              <line
+                x1="0"
+                x2={W}
+                y1={chart.guideY}
+                y2={chart.guideY}
+                class="stroke-muted-foreground"
+                stroke-width="1"
+                stroke-dasharray="3 4"
+                opacity="0.6"
+                vector-effect="non-scaling-stroke"
+              />
+            )}
+            <path
+              d={chart.area}
+              class="text-accent"
+              fill={`url(#${gradientId})`}
+            />
+            <line
+              x1={chart.x1}
+              y1={chart.y1}
+              x2={chart.x2}
+              y2={chart.y2}
+              class="stroke-accent"
+              stroke-width="2"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+            <circle
+              cx={chart.x1}
+              cy={chart.y1}
+              r="4"
+              class="fill-surface stroke-muted-foreground"
+              stroke-width="2"
+            />
+            <circle
+              cx={chart.x2}
+              cy={chart.y2}
+              r="9"
+              class="fill-accent"
+              opacity="0.15"
+            />
+            <circle cx={chart.x2} cy={chart.y2} r="4.5" class="fill-accent" />
+          </svg>
+          <div
+            aria-hidden="true"
+            class="text-muted-foreground mt-2 flex justify-between gap-3 font-mono text-[11px] tabular-nums"
+          >
+            <span>
+              {startDate ? `${formatMonthShort(startDate)} · ` : ""}
+              {formatKg(startWeight)} kg
+            </span>
+            <span class="hidden items-center gap-1.5 sm:inline-flex">
+              <span class="border-muted-foreground w-4 border-t border-dashed" />
+              100 kg
+            </span>
+            <span class="text-accent">
+              {updatedDate ? `${formatMonthShort(updatedDate)} · ` : ""}
+              {formatKg(currentWeight)} kg
+            </span>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      hasSide && (
+        <div class="border-border bg-surface rounded-card flex flex-col gap-5 border p-5 sm:p-6">
+          {hasPace && (
+            <div>
+              <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+                Running pace
+              </p>
+              <p class="mt-2 font-mono text-xl font-semibold tracking-[-0.02em] tabular-nums">
+                {pace?.from && (
+                  <>
+                    {pace.from}
+                    <span aria-hidden="true" class="text-accent">
+                      {" "}
+                      →{" "}
+                    </span>
+                    <span class="sr-only"> to </span>
+                  </>
+                )}
+                {pace?.now}
+                <span class="text-muted-foreground text-sm font-medium tracking-normal">
+                  {" "}
+                  min/km
+                </span>
+              </p>
+              {pace?.target && (
+                <p class="text-muted-foreground mt-1 font-mono text-xs tabular-nums">
+                  Target {pace.target} min/km
+                </p>
+              )}
+            </div>
+          )}
+
+          {routine.length > 0 && (
+            <div>
+              <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+                Routine
+              </p>
+              <ul class="mt-2 space-y-1.5 text-[15px]">
+                {routine.map(item => (
+                  <li class="flex items-baseline gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      class="bg-accent inline-block size-1.5 shrink-0 translate-y-[-2px]"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {goal && (
+            <div class="mt-auto">
+              <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+                Goal
+              </p>
+              <p class="mt-2 flex flex-wrap items-center gap-2">
+                <span class="text-[15px] font-medium">{goal}</span>
+                <span
+                  class:list={[
+                    "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                    reached
+                      ? "bg-accent-soft text-accent"
+                      : "bg-muted text-muted-foreground",
+                  ]}
+                >
+                  {reached ? (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        class="size-3"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M5 12l5 5L20 7" />
+                      </svg>
+                      Achieved
+                    </>
+                  ) : (
+                    "In progress"
+                  )}
+                </span>
+              </p>
+            </div>
+          )}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    bestMetrics.length > 0 ? (
+      <div class="border-border bg-surface rounded-card mt-4 border p-5 sm:p-6">
+        <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+          Best metrics
+        </p>
+        <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 @xl:grid-cols-4">
+          {bestMetrics.map(metric => (
+            <div class="flex flex-col">
+              <dt class="text-muted-foreground order-2 mt-1 text-sm">
+                {metric.label}
+              </dt>
+              <dd class="order-1 font-mono text-2xl font-semibold tracking-[-0.03em] tabular-nums">
+                {metric.value}
+              </dd>
+              {metric.date && (
+                <dd class="text-muted-foreground order-3 font-mono text-[11px] tabular-nums">
+                  <time datetime={metric.date.toISOString().slice(0, 10)}>
+                    {formatDayShort(metric.date)}
+                  </time>
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      </div>
+    ) : (
+      <div class="border-border rounded-card mt-4 flex flex-col gap-1 border border-dashed p-5 sm:flex-row sm:items-center sm:gap-4 sm:p-6">
+        <p class="text-muted-foreground shrink-0 font-mono text-[11px] tracking-[0.12em] uppercase">
+          Best metrics
+        </p>
+        <p class="text-muted-foreground text-sm">
+          Best metrics from my watch are coming soon.
+        </p>
+      </div>
+    )
+  }
+
+  {
+    (storyLink || updatedDate) && (
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {updatedDate && (
+          <p class="text-muted-foreground font-mono text-xs tabular-nums">
+            Updated{" "}
+            <time datetime={updatedDate.toISOString().slice(0, 10)}>
+              {formatDayShort(updatedDate)}
+            </time>
+          </p>
+        )}
+        {storyLink && (
+          <a
+            href={getRelativeLocaleUrl(locale, "fitness")}
+            class="group text-accent inline-flex items-center gap-1.5 rounded-sm text-sm font-medium"
+          >
+            Read the full story
+            <IconArrowRight
+              aria-hidden="true"
+              class="size-4 transition-transform group-hover:translate-x-0.5"
+            />
+          </a>
+        )}
+      </div>
+    )
+  }
+</div>

@@ -11,24 +11,6 @@ async function checkContent() {
   
   let errors = 0;
 
-  // Validate reading.md links
-  try {
-    const reading = await fs.readFile(path.join(CONTENT_DIR, 'reading.md'), 'utf8');
-    const lines = reading.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      if (line.startsWith('## ')) {
-        const m = /^##\s+(.+)$/.exec(line);
-        if (!m) {
-          console.error(`❌ reading.md:${i + 1}: Malformed heading: ${line}`);
-          errors++;
-        }
-      }
-    }
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-  }
-
   // Validate now.md
   try {
     const now = await fs.readFile(path.join(CONTENT_DIR, 'now.md'), 'utf8');

@@ -1,0 +1,27 @@
+---
+/**
+ * Round icon button that toggles light/dark. Shows a moon in light mode and
+ * a sun in dark mode; wired up in scripts/theme.ts via [data-theme-toggle],
+ * which also keeps its aria-label in sync with the logo's.
+ */
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class:list={[
+    "theme-toggle text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors",
+    className,
+  ]}
+  aria-label="Switch to dark theme"
+>
+  <span class="theme-toggle-icon inline-flex">
+    <IconMoon aria-hidden="true" class="size-[18px] dark:hidden" />
+    <IconSunHigh aria-hidden="true" class="hidden size-[18px] dark:block" />
+  </span>
+</button>

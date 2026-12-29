@@ -20,6 +20,8 @@ const postSchema = ({ image }: { image: any }) =>
     canonicalURL: z.string().optional(),
     hideEditPost: z.boolean().optional(),
     timezone: z.string().optional(),
+    /** Optional list thumbnail (decorative), e.g. "./1.jpeg" next to index.md */
+    cover: image().optional(),
   });
 
 const writings = defineCollection({
