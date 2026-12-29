@@ -1,11 +1,11 @@
 ---
 /**
  * "Currently" card: the newest entry of content/now.md, cut to a short
- * plain-text excerpt, plus an "Off the clock" line.
+ * date and heading only (the body stays on /now), plus an "Off the clock" line.
  */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import { getLatestNow, formatMonthShort, excerpt } from "@/lib/about";
+import { getLatestNow, formatMonthShort } from "@/lib/about";
 import config from "@/config";
 
 type Props = { class?: string };
@@ -43,11 +43,6 @@ const latest = await getLatestNow();
         {latest.heading && (
           <p class="mt-1.5 text-lg leading-snug font-semibold tracking-[-0.01em]">
             {latest.heading}
-          </p>
-        )}
-        {latest.body && (
-          <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
-            {excerpt(latest.body, 180)}
           </p>
         )}
       </div>
