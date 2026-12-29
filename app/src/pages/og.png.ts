@@ -5,7 +5,9 @@ import config from "@/config";
 export const GET: APIRoute = () =>
   renderOgImage({
     title: config.site.title,
-    description: "Backend engineer · Pune, India",
+    label: "Pune, India",
+    description: "Backend engineer · Payments · Distributed systems",
     byline: "",
     accentStop: true,
+    hideTopName: true,
   });

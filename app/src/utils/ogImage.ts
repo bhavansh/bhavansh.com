@@ -24,6 +24,8 @@ type OgOptions = {
   byline?: string;
   /** Append a red full stop to the title (used for the site card). */
   accentStop?: boolean;
+  /** Show only the monogram top-left, without the name (site card, where the title is the name). */
+  hideTopName?: boolean;
 };
 
 type Node = {
@@ -70,6 +72,7 @@ export async function renderOgImage({
   description,
   byline = config.site.author,
   accentStop = false,
+  hideTopName = false,
 }: OgOptions): Promise<Response> {
   const hostname = new URL(config.site.url).hostname;
 
@@ -122,16 +125,18 @@ export async function renderOgImage({
             [
               el("div", { display: "flex", alignItems: "center" }, [
                 monogram(),
-                el(
-                  "span",
-                  {
-                    marginLeft: 22,
-                    fontSize: 30,
-                    fontWeight: 700,
-                    letterSpacing: "-0.02em",
-                  },
-                  config.site.title
-                ),
+                hideTopName
+                  ? el("span", {}, "")
+                  : el(
+                      "span",
+                      {
+                        marginLeft: 22,
+                        fontSize: 30,
+                        fontWeight: 700,
+                        letterSpacing: "-0.02em",
+                      },
+                      config.site.title
+                    ),
               ]),
               label
                 ? el(
