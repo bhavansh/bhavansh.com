@@ -44,7 +44,7 @@ export interface About {
 
 const SECTION_RE = /^## (Core Skills|Career|Education)\s*$/;
 const RESUME_LINK_RE =
-  /^\s*\[[^\]]*resum[eé][^\]]*\]\((https?:\/\/[^\s)]+)\)\s*$/i;
+  /^\s*\[[^\]]*resum[eé][^\]]*\]\(((?:https?:\/\/|\/)[^\s)]+)\)\s*$/i;
 
 function readFrontmatterValue(fm: string, key: string): string | undefined {
   const m = fm.match(new RegExp(`^${key}:\\s*"(.*?)"\\s*$`, "m"));
