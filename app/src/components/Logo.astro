@@ -1,7 +1,10 @@
 ---
 /**
- * Monogram logo. It is a button, not a link: clicking it toggles the
- * light/dark theme (wired up in scripts/theme.ts via [data-theme-toggle]).
+ * Monogram logo. Purely a toy: clicking it tilts it to about -12deg with a
+ * springy overshoot and it stays tilted; the next click straightens it.
+ * State is kept in sessionStorage so it survives view-transition
+ * navigation (see scripts/logo.ts). Theme switching lives only in
+ * ThemeToggle.
  */
 import type { HTMLAttributes } from "astro/types";
 
@@ -12,14 +15,27 @@ const { class: className, ...attrs } = Astro.props;
 
 <button
   type="button"
-  data-theme-toggle
+  data-logo-tilt
+  aria-pressed="false"
   class:list={[
-    "logo-mark bg-accent rounded-logo inline-flex size-9 shrink-0 items-center justify-center text-[17px] leading-none font-bold tracking-[-0.06em] text-white shadow-[0_1px_2px_rgb(0_0_0/0.08)] select-none",
+    "logo-mark bg-accent rounded-logo inline-flex size-9 shrink-0 cursor-pointer items-center justify-center text-[17px] leading-none font-bold tracking-[-0.06em] text-white shadow-[0_1px_2px_rgb(0_0_0/0.08)] select-none",
     className,
   ]}
-  aria-label="Switch to dark theme"
-  title="Click the logo to switch theme"
+  aria-label="Tilt the logo"
+  title="Click me"
   {...attrs}
 >
   <span aria-hidden="true" class="-mt-px pe-[0.06em]">bg</span>
 </button>
+<script is:inline>
+  // Apply the saved tilt before first paint (no jump on full page loads).
+  try {
+    if (sessionStorage.getItem("logo-tilted") === "true") {
+      document
+        .querySelectorAll("[data-logo-tilt]")
+        .forEach(el => el.setAttribute("aria-pressed", "true"));
+    }
+  } catch {
+    // sessionStorage can be unavailable (privacy modes); ignore.
+  }
+</script>

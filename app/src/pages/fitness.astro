@@ -1,46 +1,214 @@
 ---
+/**
+ * /fitness: a long-form page. Hero with run tiles and the (secondary)
+ * weight card, then the story from content/fitness.md interleaved with UI
+ * blocks (journey, plate, week, tools, X, thanks) wherever the Markdown
+ * places a `<!-- ui:name -->` marker; blocks without a marker follow the
+ * story. Prose stays in a ~70ch column; UI blocks use the wide column.
+ * Data: app/src/data/fitness.ts and content/fitness/runs.json.
+ */
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import FitnessStats from "@/components/FitnessStats.astro";
 import ChangelogTimeline from "@/components/ChangelogTimeline.astro";
+import SectionHeading from "@/components/home/SectionHeading.astro";
+import JourneyTimeline from "@/components/fitness/JourneyTimeline.astro";
+import OnMyPlate from "@/components/fitness/OnMyPlate.astro";
+import WeeklyRoutine from "@/components/fitness/WeeklyRoutine.astro";
+import FitnessTools from "@/components/fitness/FitnessTools.astro";
+import FromX from "@/components/fitness/FromX.astro";
+import Thanks from "@/components/fitness/Thanks.astro";
 import config from "@/config";
-import { getFitness } from "@/lib/fitness";
+import { pace } from "@/data/fitness";
+import {
+  formatDay,
+  formatKg,
+  formatKm,
+  formatYearMonth,
+  getFitness,
+  getRuns,
+  getWeightSummary,
+  type StoryBlock,
+} from "@/lib/fitness";
 
 const fitness = await getFitness();
-const { title, description, storyHtml, log: entries } = fitness;
+const { title, description, story, log: entries } = fitness;
+const runs = getRuns();
+const weight = getWeightSummary();
+
+const summary = [
+  "Running, lifting and staying consistent.",
+  weight &&
+    `${formatKg(weight.start.kg)} → ${formatKg(weight.current.kg)} kg since ${formatYearMonth(weight.start.month, true)},`,
+  `pace ${pace.from} → ${pace.now} min/km.`,
+]
+  .filter(Boolean)
+  .join(" ");
+
+const blocks: Record<StoryBlock, { label: string; title: string; id: string }> =
+  {
+    journey: {
+      label: "Journey",
+      title: "The year, month by month",
+      id: "journey",
+    },
+    plate: {
+      label: "On my plate",
+      title: "What changed in my food",
+      id: "plate",
+    },
+    week: { label: "Routine", title: "What a week looks like", id: "week" },
+    tools: { label: "Tools", title: "Quick calculators", id: "tools" },
+    x: {
+      label: "From X",
+      title: "Where I keep myself accountable",
+      id: "from-x",
+    },
+    thanks: { label: "Thanks", title: "Thanks", id: "thanks" },
+  };
+
+const siteUrl = new URL("/", Astro.site).href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const pageTitle = `${title} | ${config.site.title}`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: pageTitle,
+  description,
+  url: pageUrl,
+  inLanguage: config.site.lang,
+  isPartOf: { "@type": "WebSite", name: config.site.title, url: siteUrl },
+  author: {
+    "@type": "Person",
+    "@id": `${siteUrl}#person`,
+    name: config.site.author,
+  },
+};
+
+const prose = "app-prose max-w-[70ch] [&>h2:first-child]:mt-0 [&>ul]:ps-5";
 ---
 
-<Layout title={`${title} | ${config.site.title}`} description={description}>
-  <Header />
+<Layout title={pageTitle} description={description} jsonLd={jsonLd}>
+  <Header activeNav="personal" />
 
-  <Breadcrumb />
+  <Breadcrumb wide />
 
-  <Main pageTitle={title} pageDesc={description} label="Fitness · Log">
-    <FitnessStats fitness={fitness} class="mb-12" />
+  <main
+    id="main-content"
+    data-backUrl={Astro.url.pathname}
+    class="wide-layout pb-8"
+  >
+    <header class="pt-4 pb-10 md:pb-14">
+      <p
+        class="text-muted-foreground flex items-center gap-3 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+      >
+        <span aria-hidden="true" class="bg-accent size-2"></span>
+        Personal · Fitness
+      </p>
+      <h1
+        class="mt-4 text-4xl font-bold tracking-[-0.04em] text-balance sm:text-5xl"
+      >
+        {title}<span class="text-accent">.</span>
+      </h1>
+      <p class="text-muted-foreground mt-3 max-w-2xl text-lg">{summary}</p>
 
-    <div class="app-prose max-w-none" set:html={storyHtml} />
+      <FitnessStats class="mt-10" />
+
+      {
+        runs.recentRuns.length > 0 && (
+          <div class="border-border rounded-card mt-4 overflow-x-auto border">
+            <table class="w-full text-left text-sm">
+              <caption class="text-muted-foreground px-5 pt-4 text-left font-mono text-[11px] tracking-[0.12em] uppercase">
+                Recent runs
+              </caption>
+              <thead>
+                <tr class="text-muted-foreground font-mono text-[11px] tracking-[0.08em] uppercase">
+                  <th scope="col" class="px-5 py-2 font-medium">
+                    Date
+                  </th>
+                  <th scope="col" class="px-5 py-2 font-medium">
+                    Distance
+                  </th>
+                  <th scope="col" class="px-5 py-2 font-medium">
+                    Time
+                  </th>
+                  <th scope="col" class="px-5 py-2 font-medium">
+                    Pace
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-border divide-y font-mono tabular-nums">
+                {runs.recentRuns.map(run => (
+                  <tr>
+                    <td class="px-5 py-2.5">
+                      <time datetime={run.date}>{formatDay(run.date)}</time>
+                    </td>
+                    <td class="px-5 py-2.5">{formatKm(run.km)} km</td>
+                    <td class="px-5 py-2.5">{run.time ?? "—"}</td>
+                    <td class="px-5 py-2.5">
+                      {run.pace ? `${run.pace} /km` : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="border-border border-t">
+      {
+        story.map(segment =>
+          segment.kind === "prose" ? (
+            <div class="py-12 md:py-16">
+              <div class={prose} set:html={segment.html} />
+            </div>
+          ) : (
+            <section
+              id={blocks[segment.name].id}
+              aria-labelledby={`${blocks[segment.name].id}-title`}
+              class="border-border border-y py-12 md:py-16 [&+section]:border-t-0"
+            >
+              {segment.name === "thanks" ? (
+                <SectionHeading
+                  label={blocks.thanks.label}
+                  headingId={`${blocks.thanks.id}-title`}
+                />
+              ) : (
+                <SectionHeading
+                  label={blocks[segment.name].label}
+                  title={blocks[segment.name].title}
+                  headingId={`${blocks[segment.name].id}-title`}
+                />
+              )}
+              {segment.name === "journey" && (
+                <JourneyTimeline class="max-w-3xl" />
+              )}
+              {segment.name === "plate" && <OnMyPlate />}
+              {segment.name === "week" && <WeeklyRoutine />}
+              {segment.name === "tools" && <FitnessTools />}
+              {segment.name === "x" && <FromX />}
+              {segment.name === "thanks" && <Thanks />}
+            </section>
+          )
+        )
+      }
+    </div>
 
     {
       entries.length > 0 && (
-        <section class="mt-14" aria-labelledby="fitness-log">
-          <div class="mb-8 flex items-center gap-3">
-            <h2
-              id="fitness-log"
-              class="text-muted-foreground flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
-            >
-              <span aria-hidden="true" class="bg-accent inline-block size-2" />
-              Log
-            </h2>
-            <span aria-hidden="true" class="bg-border h-px flex-1" />
+        <section class="py-12 md:py-16" aria-labelledby="fitness-log">
+          <SectionHeading label="Log" headingId="fitness-log" />
+          <div class="max-w-[70ch]">
+            <ChangelogTimeline {entries} headingLevel="h3" />
           </div>
-          <ChangelogTimeline {entries} headingLevel="h3" />
         </section>
       )
     }
-  </Main>
+  </main>
 
   <Footer />
 </Layout>

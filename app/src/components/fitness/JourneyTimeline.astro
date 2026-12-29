@@ -1,0 +1,96 @@
+---
+/**
+ * The journey as a vertical timeline: mono month labels on the left, a red
+ * dot on a hairline, the line in the owner's words, and the weight for
+ * months that have a weightLog point. tone "high" months get a soft accent
+ * wash; tone "low" months a muted one. Data: app/src/data/fitness.ts.
+ */
+import { timeline } from "@/data/fitness";
+import {
+  formatKg,
+  formatMonthOnly,
+  formatYearMonth,
+  weightForMonth,
+} from "@/lib/fitness";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const rows = timeline.map(entry => {
+  const sameYear =
+    entry.end && entry.end.slice(0, 4) === entry.start.slice(0, 4);
+  const label = entry.end
+    ? sameYear
+      ? `${formatMonthOnly(entry.start)}–${formatYearMonth(entry.end)}`
+      : `${formatYearMonth(entry.start)}–${formatYearMonth(entry.end)}`
+    : formatYearMonth(entry.start);
+  const spoken = entry.end
+    ? `${formatYearMonth(entry.start, true)} to ${formatYearMonth(entry.end, true)}`
+    : formatYearMonth(entry.start, true);
+  return {
+    ...entry,
+    label,
+    spoken,
+    weight: entry.end ? undefined : weightForMonth(entry.start),
+  };
+});
+---
+
+<ol class:list={["relative", className]}>
+  {
+    rows.map((row, i) => (
+      <li class="relative grid grid-cols-[5.5rem_1.5rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_2rem_minmax(0,1fr)]">
+        <p class="text-muted-foreground pe-2 pt-3.5 text-right font-mono text-xs tabular-nums">
+          <time datetime={row.start}>
+            <span aria-hidden="true">{row.label}</span>
+            <span class="sr-only">{row.spoken}</span>
+          </time>
+        </p>
+        <div aria-hidden="true" class="relative flex justify-center">
+          <span
+            class:list={[
+              "bg-border absolute w-px",
+              i === 0 ? "top-5" : "top-0",
+              i === rows.length - 1 ? "h-5" : "bottom-0",
+            ]}
+          />
+          <span
+            class:list={[
+              "ring-background relative mt-[1.05rem] inline-block size-2.5 rounded-full ring-4",
+              row.end
+                ? "border-accent bg-background border-2"
+                : row.tone === "low"
+                  ? "bg-muted-foreground"
+                  : "bg-accent",
+            ]}
+          />
+        </div>
+        <div
+          class:list={[
+            "rounded-card mb-2 px-4 py-3",
+            row.tone === "high" && "bg-accent-soft",
+            row.tone === "low" && "bg-muted",
+          ]}
+        >
+          <p
+            class:list={[
+              "text-[15px] leading-relaxed",
+              row.tone === "low" && "text-muted-foreground",
+            ]}
+          >
+            {row.text}
+          </p>
+          {row.weight && (
+            <p class="text-accent mt-1 font-mono text-xs font-medium tabular-nums">
+              {row.weight.approx ? "~" : ""}
+              {formatKg(row.weight.kg)} kg
+              {row.weight.approx && (
+                <span class="sr-only"> (approximately)</span>
+              )}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

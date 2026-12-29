@@ -19,7 +19,6 @@ import SayHello from "@/components/home/SayHello.astro";
 import FitnessStats from "@/components/FitnessStats.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getAbout, personSchema, RESUME_URL } from "@/lib/about";
-import { getFitness, weightLost, formatKg } from "@/lib/fitness";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -27,13 +26,6 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 const about = await getAbout();
 const resumeUrl = about.resumeUrl ?? RESUME_URL;
-
-const fitness = await getFitness();
-const lost = weightLost(fitness);
-const fitnessTitle =
-  lost !== undefined && lost > 0 && fitness.startDate
-    ? `Down ${formatKg(lost)} kg since ${fitness.startDate.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}, one run at a time`
-    : "Getting fitter, one run at a time";
 
 const latestPosts = getSortedPosts(await getCollection("writings")).slice(0, 4);
 
@@ -181,10 +173,10 @@ const jsonLd = [
       >
         <SectionHeading
           label="Fitness"
-          title={fitnessTitle}
+          title="Running, lifting and staying consistent"
           headingId="fitness-title"
         />
-        <FitnessStats fitness={fitness} storyLink />
+        <FitnessStats storyLink showRoutine />
       </section>
 
       {

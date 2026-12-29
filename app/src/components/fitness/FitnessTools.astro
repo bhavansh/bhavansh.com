@@ -1,0 +1,510 @@
+---
+/**
+ * Three small client-side calculators: calorie needs (Mifflin-St Jeor BMR
+ * and maintenance), a protein range and a running pace / finish-time
+ * calculator. Vanilla TS, no network, no storage: nothing typed here
+ * leaves the browser. Re-bound on astro:page-load for view transitions.
+ */
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const card =
+  "border-border bg-surface rounded-card flex flex-col border p-5 sm:p-6";
+const label = "text-sm font-medium";
+const input =
+  "border-border bg-background focus-visible:outline-accent mt-1.5 block w-full rounded-[10px] border px-3 py-2 font-mono text-[15px] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1";
+const hint = "text-muted-foreground mt-1 text-xs";
+const outLabel =
+  "text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase";
+const outValue =
+  "mt-1 font-mono text-xl font-semibold tracking-[-0.02em] tabular-nums";
+
+const activity = [
+  { value: "1.2", label: "Sedentary (desk job, little exercise)" },
+  { value: "1.375", label: "Light (exercise 1–3 days a week)" },
+  { value: "1.55", label: "Moderate (exercise 3–5 days a week)" },
+  { value: "1.725", label: "Very active (hard exercise 6–7 days)" },
+  { value: "1.9", label: "Extra active (physical job + training)" },
+];
+
+const quickDistances = [
+  { km: "1", label: "1K" },
+  { km: "5", label: "5K" },
+  { km: "10", label: "10K" },
+  { km: "21.1", label: "21.1K" },
+];
+---
+
+<div class:list={["@container", className]}>
+  <p
+    class="border-border bg-muted/50 text-muted-foreground mb-4 rounded-[10px] border px-4 py-2.5 text-sm"
+  >
+    <strong class="text-foreground font-medium"
+      >Rough estimates, not medical advice.</strong
+    >
+    Everything runs in your browser; nothing you type is sent anywhere or saved.
+  </p>
+
+  <div class="grid gap-4 @3xl:grid-cols-2 @5xl:grid-cols-3">
+    <!-- Calorie needs -->
+    <form data-tool="calories" class={card} novalidate>
+      <h3 class="text-lg font-semibold tracking-[-0.02em]">Calorie needs</h3>
+      <p class={hint}>
+        BMR with the Mifflin-St Jeor equation, then × activity.
+      </p>
+
+      <fieldset class="mt-4">
+        <legend class={label}>Sex</legend>
+        <div class="mt-1.5 flex gap-2">
+          <label
+            class="border-border has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent has-focus-visible:outline-accent flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-sm font-medium has-focus-visible:outline-2"
+          >
+            <input
+              type="radio"
+              name="sex"
+              value="male"
+              class="sr-only"
+              checked
+            />
+            Male
+          </label>
+          <label
+            class="border-border has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent has-focus-visible:outline-accent flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-sm font-medium has-focus-visible:outline-2"
+          >
+            <input type="radio" name="sex" value="female" class="sr-only" />
+            Female
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="mt-4 grid grid-cols-3 gap-3">
+        <div>
+          <label for="cal-age" class={label}>Age</label>
+          <input
+            id="cal-age"
+            name="age"
+            type="number"
+            inputmode="numeric"
+            min="15"
+            max="100"
+            step="1"
+            placeholder="28"
+            class={input}
+          />
+        </div>
+        <div>
+          <label for="cal-height" class={label}
+            >Height <span class="text-muted-foreground font-normal">cm</span
+            ></label
+          >
+          <input
+            id="cal-height"
+            name="height"
+            type="number"
+            inputmode="decimal"
+            min="120"
+            max="230"
+            step="0.5"
+            placeholder="175"
+            class={input}
+          />
+        </div>
+        <div>
+          <label for="cal-weight" class={label}
+            >Weight <span class="text-muted-foreground font-normal">kg</span
+            ></label
+          >
+          <input
+            id="cal-weight"
+            name="weight"
+            type="number"
+            inputmode="decimal"
+            min="30"
+            max="300"
+            step="0.1"
+            placeholder="80"
+            class={input}
+          />
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="cal-activity" class={label}>Activity</label>
+        <select id="cal-activity" name="activity" class={input}>
+          {
+            activity.map((a, i) => (
+              <option value={a.value} selected={i === 2}>
+                {a.label}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      <output
+        name="result"
+        for="cal-age cal-height cal-weight cal-activity"
+        aria-live="polite"
+        class="border-border mt-5 block border-t pt-4"
+      >
+        <dl class="grid grid-cols-3 gap-3">
+          <div>
+            <dt class={outLabel}>BMR</dt>
+            <dd class={outValue}><span data-out="bmr">—</span></dd>
+          </div>
+          <div>
+            <dt class={outLabel}>Maintenance</dt>
+            <dd class={outValue}><span data-out="tdee">—</span></dd>
+          </div>
+          <div>
+            <dt class={outLabel}>Gentle deficit</dt>
+            <dd class:list={[outValue, "text-accent"]}>
+              <span data-out="deficit">—</span>
+            </dd>
+          </div>
+        </dl>
+        <p class="text-muted-foreground mt-2 text-xs">
+          kcal a day. <span data-out="cal-note"
+            >Enter your age, height and weight.</span
+          >
+        </p>
+      </output>
+      <p class="text-muted-foreground mt-auto pt-4 text-sm">
+        Go slow: a gentle deficit is maintenance − 500, never below your BMR.
+        Eat enough protein and fibre.
+      </p>
+    </form>
+
+    <!-- Protein -->
+    <form data-tool="protein" class={card} novalidate>
+      <h3 class="text-lg font-semibold tracking-[-0.02em]">Protein target</h3>
+      <p class={hint}>
+        1.2–1.6 g per kg of body weight, a common guideline for active adults.
+      </p>
+      <div class="mt-4">
+        <label for="protein-weight" class={label}
+          >Weight <span class="text-muted-foreground font-normal">kg</span
+          ></label
+        >
+        <input
+          id="protein-weight"
+          name="weight"
+          type="number"
+          inputmode="decimal"
+          min="30"
+          max="300"
+          step="0.1"
+          placeholder="80"
+          class={input}
+        />
+      </div>
+      <output
+        name="result"
+        for="protein-weight"
+        aria-live="polite"
+        class="border-border mt-5 block border-t pt-4"
+      >
+        <span class={outLabel}>Protein a day</span>
+        <span class:list={[outValue, "text-accent block text-2xl"]}>
+          <span data-out="protein">—</span>
+        </span>
+      </output>
+      <p class="text-muted-foreground mt-auto pt-4 text-sm">
+        Adding supplements made the number much easier for me to hit.
+      </p>
+    </form>
+
+    <!-- Pace -->
+    <form data-tool="pace" class={card} novalidate>
+      <h3 class="text-lg font-semibold tracking-[-0.02em]">Running pace</h3>
+      <p class={hint}>
+        Get your pace from a time, or a finish time from a pace.
+      </p>
+
+      <fieldset class="mt-4">
+        <legend class="sr-only">What to work out</legend>
+        <div class="bg-muted flex gap-1 rounded-full p-1">
+          <label
+            class="has-checked:bg-background has-checked:text-foreground has-focus-visible:outline-accent text-muted-foreground flex flex-1 cursor-pointer justify-center rounded-full px-3 py-1.5 text-sm font-medium has-checked:shadow-sm has-focus-visible:outline-2"
+          >
+            <input
+              type="radio"
+              name="mode"
+              value="pace"
+              class="sr-only"
+              checked
+            />
+            Find pace
+          </label>
+          <label
+            class="has-checked:bg-background has-checked:text-foreground has-focus-visible:outline-accent text-muted-foreground flex flex-1 cursor-pointer justify-center rounded-full px-3 py-1.5 text-sm font-medium has-checked:shadow-sm has-focus-visible:outline-2"
+          >
+            <input type="radio" name="mode" value="time" class="sr-only" />
+            Find finish time
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="mt-4">
+        <label for="pace-distance" class={label}
+          >Distance <span class="text-muted-foreground font-normal">km</span
+          ></label
+        >
+        <input
+          id="pace-distance"
+          name="distance"
+          type="number"
+          inputmode="decimal"
+          min="0.1"
+          max="500"
+          step="0.01"
+          placeholder="5"
+          class={input}
+        />
+        <div
+          class="mt-2 flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Quick distances"
+        >
+          {
+            quickDistances.map(d => (
+              <button
+                type="button"
+                data-distance={d.km}
+                class="border-border hover:border-accent hover:text-accent rounded-full border px-3 py-1 font-mono text-xs font-medium transition-colors"
+              >
+                {d.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-4" data-field="time">
+        <label for="pace-time" class={label}
+          >Time <span class="text-muted-foreground font-normal">h:mm:ss</span
+          ></label
+        >
+        <input
+          id="pace-time"
+          name="time"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="37:30"
+          aria-describedby="pace-time-hint"
+          class={input}
+        />
+        <p id="pace-time-hint" class={hint}>For example 37:30 or 1:05:00.</p>
+      </div>
+
+      <div class="mt-4" data-field="pace" hidden>
+        <label for="pace-pace" class={label}
+          >Pace <span class="text-muted-foreground font-normal">min/km</span
+          ></label
+        >
+        <input
+          id="pace-pace"
+          name="pace"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="7:30"
+          aria-describedby="pace-pace-hint"
+          class={input}
+        />
+        <p id="pace-pace-hint" class={hint}>
+          Minutes and seconds, for example 7:30.
+        </p>
+      </div>
+
+      <output
+        name="result"
+        for="pace-distance pace-time pace-pace"
+        aria-live="polite"
+        class="border-border mt-5 block border-t pt-4"
+      >
+        <span class={outLabel} data-out="pace-label">Pace</span>
+        <span class:list={[outValue, "text-accent block text-2xl"]}>
+          <span data-out="pace-main">—</span>
+        </span>
+        <span
+          class="text-muted-foreground mt-1 block font-mono text-xs tabular-nums"
+        >
+          <span data-out="pace-sub">Enter a distance and a time.</span>
+        </span>
+      </output>
+    </form>
+  </div>
+</div>
+
+<script>
+  type Tool = (form: HTMLFormElement) => void;
+
+  const DASH = "—";
+
+  function num(form: HTMLFormElement, name: string): number | undefined {
+    const el = form.elements.namedItem(name) as HTMLInputElement | null;
+    if (!el || el.value.trim() === "") return undefined;
+    const value = Number(el.value);
+    if (!Number.isFinite(value)) return undefined;
+    const min = el.min !== "" ? Number(el.min) : -Infinity;
+    const max = el.max !== "" ? Number(el.max) : Infinity;
+    return value >= min && value <= max ? value : undefined;
+  }
+
+  function radio(form: HTMLFormElement, name: string): string {
+    const el = form.querySelector<HTMLInputElement>(
+      `input[name="${name}"]:checked`
+    );
+    return el?.value ?? "";
+  }
+
+  function out(form: HTMLFormElement, key: string, text: string): void {
+    const el = form.querySelector(`[data-out="${key}"]`);
+    if (el) el.textContent = text;
+  }
+
+  const kcal = (n: number) => `${Math.round(n).toLocaleString("en-US")}`;
+
+  /** "37:30" / "1:05:00" / "45" (minutes) → seconds. */
+  function parseDuration(raw: string): number | undefined {
+    const text = raw.trim();
+    if (!/^\d+(:\d{1,2}){0,2}$/.test(text)) return undefined;
+    const parts = text.split(":").map(Number);
+    if (parts.slice(1).some(p => p >= 60)) return undefined;
+    let seconds = 0;
+    if (parts.length === 1) seconds = parts[0] * 60;
+    else if (parts.length === 2) seconds = parts[0] * 60 + parts[1];
+    else seconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return seconds > 0 ? seconds : undefined;
+  }
+
+  /** seconds → "m:ss" or "h:mm:ss" */
+  function formatDuration(total: number): string {
+    const s = Math.round(total);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = String(s % 60).padStart(2, "0");
+    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+  }
+
+  const calories: Tool = form => {
+    const age = num(form, "age");
+    const height = num(form, "height");
+    const weight = num(form, "weight");
+    const factor = Number(
+      (form.elements.namedItem("activity") as HTMLSelectElement).value
+    );
+    if (age === undefined || height === undefined || weight === undefined) {
+      out(form, "bmr", DASH);
+      out(form, "tdee", DASH);
+      out(form, "deficit", DASH);
+      out(
+        form,
+        "cal-note",
+        "Enter your age (15–100), height (120–230 cm) and weight (30–300 kg)."
+      );
+      return;
+    }
+    const sexOffset = radio(form, "sex") === "female" ? -161 : 5;
+    const bmr = 10 * weight + 6.25 * height - 5 * age + sexOffset;
+    const tdee = bmr * factor;
+    const deficit = Math.max(tdee - 500, bmr);
+    out(form, "bmr", kcal(bmr));
+    out(form, "tdee", kcal(tdee));
+    out(form, "deficit", kcal(deficit));
+    out(
+      form,
+      "cal-note",
+      tdee - 500 < bmr
+        ? "The deficit is held at your BMR so it never goes below it."
+        : "Maintenance − 500. Go slow."
+    );
+  };
+
+  const protein: Tool = form => {
+    const weight = num(form, "weight");
+    out(
+      form,
+      "protein",
+      weight === undefined
+        ? DASH
+        : `${Math.round(weight * 1.2)}–${Math.round(weight * 1.6)} g`
+    );
+  };
+
+  const pace: Tool = form => {
+    const mode = radio(form, "mode");
+    form
+      .querySelector<HTMLElement>('[data-field="time"]')
+      ?.toggleAttribute("hidden", mode !== "pace");
+    form
+      .querySelector<HTMLElement>('[data-field="pace"]')
+      ?.toggleAttribute("hidden", mode !== "time");
+
+    const distance = num(form, "distance");
+    const field = (name: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement).value;
+
+    if (mode === "time") {
+      out(form, "pace-label", "Finish time");
+      const paceSec = parseDuration(field("pace"));
+      if (distance === undefined || paceSec === undefined) {
+        out(form, "pace-main", DASH);
+        out(form, "pace-sub", "Enter a distance and a pace like 7:30.");
+        return;
+      }
+      out(form, "pace-main", formatDuration(paceSec * distance));
+      out(form, "pace-sub", `${distance} km at ${formatDuration(paceSec)} /km`);
+      return;
+    }
+
+    out(form, "pace-label", "Pace");
+    const timeSec = parseDuration(field("time"));
+    if (distance === undefined || timeSec === undefined) {
+      out(form, "pace-main", DASH);
+      out(form, "pace-sub", "Enter a distance and a time like 37:30.");
+      return;
+    }
+    const perKm = timeSec / distance;
+    const kmh = (distance / timeSec) * 3600;
+    out(form, "pace-main", `${formatDuration(perKm)} /km`);
+    out(form, "pace-sub", `${kmh.toFixed(1)} km/h average`);
+  };
+
+  const TOOLS: Record<string, Tool> = { calories, protein, pace };
+
+  function bind(): void {
+    document
+      .querySelectorAll<HTMLFormElement>("form[data-tool]")
+      .forEach(form => {
+        if (form.dataset.toolBound === "true") return;
+        form.dataset.toolBound = "true";
+        const run = TOOLS[form.dataset.tool ?? ""];
+        if (!run) return;
+        const update = () => run(form);
+        form.addEventListener("input", update);
+        form.addEventListener("change", update);
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          update();
+        });
+        form
+          .querySelectorAll<HTMLButtonElement>("button[data-distance]")
+          .forEach(button => {
+            button.addEventListener("click", () => {
+              const input = form.elements.namedItem(
+                "distance"
+              ) as HTMLInputElement | null;
+              if (!input) return;
+              input.value = button.dataset.distance ?? "";
+              update();
+            });
+          });
+        update();
+      });
+  }
+
+  document.addEventListener("astro:page-load", bind);
+</script>

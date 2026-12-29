@@ -17,7 +17,13 @@ import PersonalPreview, {
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { getLatestNow } from "@/lib/about";
-import { getFitness, formatDayShort, formatKg } from "@/lib/fitness";
+import {
+  formatDayShort,
+  formatKg,
+  getRunTiles,
+  getWeightSummary,
+} from "@/lib/fitness";
+import { pace } from "@/data/fitness";
 import { getPanels } from "@/lib/panels";
 import config from "@/config";
 
@@ -29,7 +35,8 @@ const thoughts = getSortedPosts(
 );
 const latestThought = thoughts[0];
 const panels = getPanels();
-const fitness = await getFitness();
+const weight = getWeightSummary();
+const runTiles = getRunTiles();
 const latestNow = await getLatestNow();
 
 type Item = { key: string; title: string; meta: string; preview: PreviewData };
@@ -72,17 +79,20 @@ const items: Item[] = [
   {
     key: "fitness",
     title: "Fitness",
-    meta:
-      fitness.startWeight !== undefined && fitness.currentWeight !== undefined
-        ? `${formatKg(fitness.startWeight)} → ${formatKg(fitness.currentWeight)} kg`
-        : "Story and routine",
+    meta: weight
+      ? `${formatKg(weight.start.kg)} → ${formatKg(weight.current.kg)} kg · pace ${pace.from} → ${pace.now}`
+      : "Running and staying consistent",
     preview: {
       kind: "fitness",
       href: href("fitness"),
-      startWeight: fitness.startWeight,
-      currentWeight: fitness.currentWeight,
-      startDate: fitness.startDate,
-      pace: fitness.pace,
+      // The best generated run stat, or the Fastest 5K placeholder.
+      bestRun: runTiles.find(t => t.value !== undefined) ?? runTiles[0],
+      weight: weight && {
+        startKg: weight.start.kg,
+        currentKg: weight.current.kg,
+        startMonth: weight.start.month,
+      },
+      pace,
     },
   },
   {

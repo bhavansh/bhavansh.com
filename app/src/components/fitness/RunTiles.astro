@@ -1,0 +1,59 @@
+---
+/**
+ * Run-stat tiles (Fastest 5K, Fastest 1K, Longest run, Distance in 2026,
+ * Best month, Longest streak). Values come from content/fitness/runs.json
+ * via getRunTiles(); a stat that has not been generated yet renders as a
+ * dashed placeholder, never as a made-up number. Lays out with container
+ * queries so it fits the wide home column and the /fitness hero alike.
+ */
+import { getRunTiles, type RunTile } from "@/lib/fitness";
+
+type Props = { tiles?: RunTile[]; class?: string };
+const { tiles = getRunTiles(), class: className } = Astro.props;
+---
+
+<div class:list={["@container", className]}>
+  <ul class="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
+    {
+      tiles.map(tile =>
+        tile.value !== undefined ? (
+          <li class="border-border bg-surface rounded-card flex min-h-28 flex-col border p-4">
+            <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+              {tile.label}
+            </p>
+            <p class="mt-auto pt-3 font-mono text-[1.75rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+              {tile.value}
+              {tile.unit && (
+                <span class="text-muted-foreground ms-1 text-sm font-medium tracking-normal">
+                  {tile.unit}
+                </span>
+              )}
+            </p>
+            {tile.detail && (
+              <p class="text-muted-foreground mt-1.5 font-mono text-[11px] tabular-nums">
+                {tile.datetime ? (
+                  <time datetime={tile.datetime}>{tile.detail}</time>
+                ) : (
+                  tile.detail
+                )}
+              </p>
+            )}
+          </li>
+        ) : (
+          <li class="border-border rounded-card flex min-h-28 flex-col border border-dashed p-4">
+            <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+              {tile.label}
+            </p>
+            <p class="text-muted-foreground mt-auto flex items-center gap-2 pt-3 text-sm">
+              <span
+                aria-hidden="true"
+                class="border-accent inline-block size-2 shrink-0 rounded-full border"
+              />
+              From my watch soon
+            </p>
+          </li>
+        )
+      )
+    }
+  </ul>
+</div>

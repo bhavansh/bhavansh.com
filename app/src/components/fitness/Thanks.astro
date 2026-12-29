@@ -1,0 +1,41 @@
+---
+/**
+ * Small "Thanks" block at the end of /fitness. Data: acknowledgements in
+ * app/src/data/fitness.ts (a url is optional and only linked when set).
+ */
+import { acknowledgements } from "@/data/fitness";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<ul class:list={["grid gap-4 sm:grid-cols-2", className]}>
+  {
+    acknowledgements.map(item => (
+      <li class="border-border rounded-card flex gap-3 border p-5">
+        <span
+          aria-hidden="true"
+          class="bg-accent-soft text-accent inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm"
+        >
+          ♥
+        </span>
+        <p class="text-[15px] leading-relaxed">
+          Thanks to{" "}
+          {item.url ? (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-accent font-semibold underline decoration-1 underline-offset-[3px]"
+            >
+              {item.name}
+            </a>
+          ) : (
+            <strong class="font-semibold">{item.name}</strong>
+          )}{" "}
+          {item.text}
+        </p>
+      </li>
+    ))
+  }
+</ul>

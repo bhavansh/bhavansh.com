@@ -31,6 +31,8 @@ function reflect(): void {
 
   const label =
     themeValue === DARK ? "Switch to light theme" : "Switch to dark theme";
+  // Only the moon/sun ThemeToggle switches the theme; the logo is a toy
+  // (scripts/logo.ts).
   document.querySelectorAll(TOGGLE_SELECTOR).forEach(el => {
     el.setAttribute("aria-label", label);
   });
@@ -43,8 +45,7 @@ function reflect(): void {
     ?.setAttribute("content", bg);
 }
 
-// Small playful animation on the clicked control (logo tilt or icon spin,
-// see global.css). Skipped entirely under reduced motion.
+// Small playful animation on the clicked toggle (icon spin, see global.css). Skipped entirely under reduced motion.
 function animate(el: HTMLElement): void {
   if (reducedMotion.matches) return;
   el.classList.remove(ANIMATE_CLASS);

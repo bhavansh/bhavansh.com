@@ -1,0 +1,82 @@
+---
+/**
+ * "From X": featured workout posts as static cards linking to each tweet
+ * (no X widget script). With no tweets listed in app/src/data/fitness.ts,
+ * a single card points to the profile instead.
+ */
+import IconBrandX from "@/assets/icons/socials/x.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { tweets, X_PROFILE_URL } from "@/data/fitness";
+import { formatDay } from "@/lib/fitness";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const handle = `@${X_PROFILE_URL.split("/").pop()}`;
+---
+
+<div class={className}>
+  {
+    tweets.length === 0 ? (
+      <div class="border-border bg-surface rounded-card flex flex-col items-start gap-4 border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div class="flex items-center gap-4">
+          <span
+            aria-hidden="true"
+            class="bg-foreground text-background inline-flex size-11 shrink-0 items-center justify-center rounded-full"
+          >
+            <IconBrandX class="size-5" />
+          </span>
+          <div>
+            <p class="text-lg font-semibold tracking-[-0.02em]">
+              I post my workouts on X
+            </p>
+            <p class="text-muted-foreground font-mono text-sm">{handle}</p>
+          </div>
+        </div>
+        <a
+          href={X_PROFILE_URL}
+          target="_blank"
+          rel="noopener noreferrer me"
+          class="bg-accent text-accent-foreground rounded-button inline-flex items-center gap-2 px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+        >
+          Follow along on X
+          <IconArrowRight aria-hidden="true" class="size-4" />
+        </a>
+      </div>
+    ) : (
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tweets.map(tweet => (
+          <li>
+            <a
+              href={tweet.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group border-border bg-surface rounded-card hover:border-accent/50 flex h-full flex-col border p-5 transition-colors"
+            >
+              <span class="text-muted-foreground flex items-center gap-2 font-mono text-xs">
+                <IconBrandX aria-hidden="true" class="size-3.5" />
+                {handle}
+                {tweet.date && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <time datetime={tweet.date}>{formatDay(tweet.date)}</time>
+                  </>
+                )}
+              </span>
+              <span class="mt-3 text-[15px] leading-relaxed">
+                {tweet.text ?? "A workout post on X"}
+              </span>
+              <span class="text-accent mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium">
+                View on X
+                <IconArrowRight
+                  aria-hidden="true"
+                  class="size-4 transition-transform group-hover:translate-x-0.5"
+                />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>

@@ -1,0 +1,60 @@
+---
+/**
+ * Running pace (from → now, and the target) plus, optionally, the short
+ * routine summary. Data: app/src/data/fitness.ts.
+ */
+import { pace, routine } from "@/data/fitness";
+
+type Props = { class?: string; showRoutine?: boolean };
+const { class: className, showRoutine = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    "border-border bg-surface rounded-card flex flex-col gap-5 border p-5",
+    className,
+  ]}
+>
+  <div>
+    <p
+      class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase"
+    >
+      Running pace
+    </p>
+    <p
+      class="mt-2 font-mono text-xl font-semibold tracking-[-0.02em] tabular-nums"
+    >
+      {pace.from}
+      <span aria-hidden="true" class="text-accent"> → </span>
+      <span class="sr-only"> to </span>
+      {pace.now}
+      <span class="text-muted-foreground text-sm font-medium tracking-normal">
+        min/km</span
+      >
+    </p>
+    <p class="text-muted-foreground mt-1 font-mono text-xs tabular-nums">
+      Target {pace.target} min/km within {pace.targetWithin}
+    </p>
+  </div>
+
+  {
+    showRoutine && (
+      <div class="border-border border-t pt-4">
+        <p class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase">
+          Routine
+        </p>
+        <ul class="mt-2 space-y-1.5 text-[15px]">
+          {routine.summary.map(item => (
+            <li class="flex items-baseline gap-2.5">
+              <span
+                aria-hidden="true"
+                class="bg-accent inline-block size-1.5 shrink-0 translate-y-[-2px]"
+              />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</div>

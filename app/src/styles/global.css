@@ -58,23 +58,61 @@
 }
 
 @layer components {
-  /* Monogram logo: a quick tilt and spring back when the theme is toggled
-     (see scripts/theme.ts). No 3D, so the letters never read mirrored. */
-  .logo-mark.is-toggling {
-    animation: logo-tilt 500ms ease-out;
+  /* Monogram logo: a tiny toy (see scripts/logo.ts). aria-pressed="true"
+     keeps it tilted; a click plays a springy wobble into the new state, and
+     pressing it squashes it slightly. Uses the individual rotate/scale
+     properties so the two never fight. No 3D, so the letters never mirror. */
+  .logo-mark {
+    rotate: 0deg;
+    transition: scale 260ms cubic-bezier(0.34, 1.8, 0.5, 1);
   }
-  @keyframes logo-tilt {
+  .logo-mark[aria-pressed="true"] {
+    rotate: -12deg;
+  }
+  .logo-mark:active {
+    scale: 0.86;
+    transition-duration: 90ms;
+  }
+  .logo-mark.is-tilting-in {
+    animation: logo-tilt-in 620ms ease-out;
+  }
+  .logo-mark.is-tilting-out {
+    animation: logo-tilt-out 620ms ease-out;
+  }
+  @keyframes logo-tilt-in {
     0% {
-      transform: rotate(0deg);
+      rotate: 0deg;
     }
     35% {
-      transform: rotate(-14deg) scale(0.96);
+      rotate: -19deg;
+      scale: 1.08;
     }
-    70% {
-      transform: rotate(4deg);
+    60% {
+      rotate: -8deg;
+    }
+    80% {
+      rotate: -13.5deg;
     }
     100% {
-      transform: rotate(0deg);
+      rotate: -12deg;
+    }
+  }
+  @keyframes logo-tilt-out {
+    0% {
+      rotate: -12deg;
+    }
+    35% {
+      rotate: 6deg;
+      scale: 1.08;
+    }
+    60% {
+      rotate: -3deg;
+    }
+    80% {
+      rotate: 1.2deg;
+    }
+    100% {
+      rotate: 0deg;
     }
   }
 
@@ -91,6 +129,23 @@
       transform: rotate(0deg) scale(1);
       opacity: 1;
     }
+  }
+
+  /* Responsive 16:9 video embed for Markdown content:
+     <div class="video-embed"><iframe ...></iframe></div> */
+  .video-embed {
+    @apply border-border bg-muted rounded-card my-8 aspect-video w-full overflow-hidden border;
+  }
+  .video-embed iframe {
+    @apply block size-full border-0;
+  }
+
+  /* Figure for a single image in Markdown content */
+  .story-figure {
+    @apply my-8;
+  }
+  .story-figure img {
+    @apply border-border rounded-card mx-0 my-0 h-auto w-full max-w-sm border;
   }
 
   /* Sticky header: hairline + backdrop once the page is scrolled */

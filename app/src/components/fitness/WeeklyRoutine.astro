@@ -1,0 +1,93 @@
+---
+/**
+ * The week as counts, not fixed days (only Monday is fixed: rest/travel).
+ * One pip per session: Gym ×3, Home workouts ×2, plus the rest day, then
+ * what home days and office days look like. Data: app/src/data/fitness.ts.
+ */
+import { routine } from "@/data/fitness";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const label =
+  "text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase";
+
+const pips = [
+  ...Array.from({ length: routine.gymDaysPerWeek }, () => "gym" as const),
+  ...Array.from(
+    { length: routine.homeWorkoutDaysPerWeek },
+    () => "home" as const
+  ),
+];
+---
+
+<div
+  class:list={[
+    "grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+    className,
+  ]}
+>
+  <div class="border-border bg-muted/60 rounded-card flex flex-col border p-5">
+    <p class={label}>{routine.restDay}</p>
+    <p class="mt-auto pt-6 text-lg font-semibold tracking-[-0.02em]">
+      {routine.restDayNote}
+    </p>
+    <p class="text-muted-foreground mt-1 text-sm">The one fixed day.</p>
+  </div>
+
+  <div class="border-border bg-surface rounded-card border p-5 sm:p-6">
+    <p class={label}>The rest of the week</p>
+    <ul
+      class="mt-4 flex flex-wrap gap-2"
+      aria-label={`${routine.gymDaysPerWeek} gym days and ${routine.homeWorkoutDaysPerWeek} home workout days`}
+    >
+      {
+        pips.map(kind => (
+          <li
+            class:list={[
+              "flex h-14 min-w-16 flex-1 items-end rounded-[10px] px-2.5 py-2 font-mono text-[11px] font-medium",
+              kind === "gym"
+                ? "bg-accent text-accent-foreground"
+                : "border-accent/50 bg-accent-soft text-accent border",
+            ]}
+          >
+            {kind === "gym" ? "Gym" : "Home workout"}
+          </li>
+        ))
+      }
+    </ul>
+    <dl class="mt-5 grid gap-x-6 gap-y-3 text-[15px] sm:grid-cols-3">
+      <div>
+        <dt class={label}>Gym</dt>
+        <dd class="mt-1 font-mono tabular-nums">
+          ×{routine.gymDaysPerWeek} a week
+        </dd>
+      </div>
+      <div>
+        <dt class={label}>Home workouts</dt>
+        <dd class="mt-1 font-mono tabular-nums">
+          ×{routine.homeWorkoutDaysPerWeek} a week, in Mumbai
+        </dd>
+      </div>
+      <div>
+        <dt class={label}>Runs</dt>
+        <dd class="mt-1 font-mono tabular-nums">On home days</dd>
+      </div>
+    </dl>
+  </div>
+
+  <ul class="grid gap-4 sm:grid-cols-3 md:col-span-2">
+    <li class="border-border rounded-card border p-5">
+      <p class={label}>Home workout</p>
+      <p class="mt-2 text-[15px] leading-relaxed">{routine.homeWorkout}</p>
+    </li>
+    <li class="border-border rounded-card border p-5">
+      <p class={label}>Home days</p>
+      <p class="mt-2 text-[15px] leading-relaxed">{routine.homeRun}</p>
+    </li>
+    <li class="border-border rounded-card border p-5">
+      <p class={label}>Office days</p>
+      <p class="mt-2 text-[15px] leading-relaxed">{routine.officeDays}</p>
+    </li>
+  </ul>
+</div>

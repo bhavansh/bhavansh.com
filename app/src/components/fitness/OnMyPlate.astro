@@ -1,0 +1,89 @@
+---
+/**
+ * "On my plate": the diet facts as UI. A before/after swap (one less
+ * chapati and one less serving of sabji → salad) and three small cards.
+ * No calorie numbers for foods. Data: app/src/data/fitness.ts.
+ */
+import { diet } from "@/data/fitness";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const label =
+  "text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase";
+---
+
+<div
+  class:list={[
+    "grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]",
+    className,
+  ]}
+>
+  <figure class="border-border bg-surface rounded-card border p-5 sm:p-6">
+    <figcaption class={label}>The swap</figcaption>
+    <div
+      class="mt-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+    >
+      <ul class="space-y-2" aria-label="Less of">
+        {
+          diet.swap.remove.map(item => (
+            <li class="border-border bg-background text-muted-foreground flex items-center gap-3 rounded-[10px] border px-3.5 py-2.5 text-[15px]">
+              <span
+                aria-hidden="true"
+                class="bg-muted text-muted-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-sm"
+              >
+                −
+              </span>
+              <span class="decoration-muted-foreground/60 line-through decoration-1">
+                {item}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <span
+        aria-hidden="true"
+        class="text-accent flex justify-center font-mono text-2xl max-sm:rotate-90"
+      >
+        →
+      </span>
+      <p
+        class="border-accent/40 bg-accent-soft flex items-center gap-3 rounded-[10px] border px-3.5 py-4 text-[15px] font-medium"
+      >
+        <span
+          aria-hidden="true"
+          class="bg-accent text-accent-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-sm"
+        >
+          +
+        </span>
+        <span><span class="sr-only">Replaced with </span>{diet.swap.add}</span>
+      </p>
+    </div>
+    <p class="text-muted-foreground mt-5 text-sm">
+      All it takes: one less of each, replaced with salad.
+    </p>
+  </figure>
+
+  <ul class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+    <li class="border-border bg-surface rounded-card border p-5">
+      <p class={label}>Protein</p>
+      <p class="mt-2 text-[15px] leading-relaxed">
+        Started with {diet.supplements.started}. Now {diet.supplements.now},
+        because {diet.supplements.why}.
+      </p>
+      <p class="text-muted-foreground mt-2 text-sm italic">
+        “{diet.supplements.quote}”
+      </p>
+    </li>
+    <li class="border-border bg-surface rounded-card border p-5">
+      <p class={label}>Fibre first</p>
+      <p class="mt-2 text-[15px] leading-relaxed">{diet.fibre}</p>
+    </li>
+    <li class="border-border bg-surface rounded-card border p-5">
+      <p class={label}>No crash diets</p>
+      <p class="mt-2 text-[15px] leading-relaxed">
+        {diet.noCrashDiets}
+      </p>
+    </li>
+  </ul>
+</div>

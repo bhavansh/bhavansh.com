@@ -84,31 +84,40 @@ Alternatively, here is the manual guide for each section:
 - **Page:** `/panels/` (the old `/my-corner-of-fun/` URL redirects there).
 
 ### 5. Fitness
-- **Path:** `content/fitness.md` (story and log), `content/fitness/` (images, served at `/fitness/<file>`).
-- **Stats:** The numbers on the home page Fitness section and at the top of `/fitness/` come from the frontmatter. Update them there:
-  ```yaml
-  ---
-  title: "Fitness"
-  description: "Tracking habits, changes, and consistency over time."
-  startWeight: 113 # kg
-  startDate: 2026-04-01
-  currentWeight: 97 # kg
-  updatedDate: 2026-12-26
-  goal: "Enter 2027 in double digits" # shows "Achieved" once currentWeight is below 100
-  routine:
-    - "Gym 3 days a week"
-  pace: { from: "9:00", now: "7:30", target: "6:30" } # min/km, keep the quotes
-  bestMetrics: # leave as [] to show the "coming soon" slot
-    - { label: "Longest run", value: "10 km", date: 2027-01-15 } # example
-  ---
+The home page Fitness section, the Personal preview and `/fitness/` read from three places:
+
+- **`app/src/data/fitness.ts`** — typed facts: `weightLog` (morning weights by month; `approx: true` for "around X kg"), `weightMilestones`, `pace`, `routine`, `goal`, the month-by-month `timeline`, `diet`, `acknowledgements` and `tweets`. The comment at the top of the file explains how to update each part. Only facts you have stated go here; a type error fails `pnpm build`.
+- **`content/fitness.md`** — frontmatter with only `title` and `description`, then the story in Markdown. Marker lines place the page's UI blocks between story sections:
+  ```markdown
+  <!-- ui:journey -->   month-by-month timeline
+  <!-- ui:plate -->     "On my plate" (diet)
+  <!-- ui:week -->      weekly routine
+  <!-- ui:tools -->     calorie, protein and pace calculators
+  <!-- ui:x -->         "From X" (tweets)
+  <!-- ui:thanks -->    thanks
   ```
-  Every field except `title` is optional; a block whose numbers are missing is hidden. A typo (for example a weight that is not a number) fails the build with a message naming the field.
-- **Log:** `pnpm add-entry` → "Fitness log" adds a dated entry under a `## Log` heading at the end of the file:
+  Blocks without a marker are shown after the story in that order. Any other frontmatter field or an unknown marker fails the build and `pnpm check-content`.
+- **`content/fitness/runs.json`** — run stats from the watch. **This file is meant to be generated** (by a script on the server that has the ZeppBridge data), not hand-edited. Each stat is `null` until known; a `null` tile shows "From my watch soon". Schema:
+  ```jsonc
+  {
+    "generatedAt": null,          // or an ISO 8601 date-time with offset, e.g. "2027-01-05T08:00:00+05:30"
+    "source": "ZeppBridge",
+    "fastest1k": null,            // or { "time": "mm:ss", "date": "YYYY-MM-DD" }
+    "fastest5k": null,            // or { "time": "mm:ss" | "h:mm:ss", "date": "YYYY-MM-DD" }
+    "longestRun": null,           // or { "km": 10.2, "date": "YYYY-MM-DD" }
+    "totalKm2026": null,          // or a number of km
+    "biggestMonth": null,         // or { "month": "YYYY-MM", "km": 85.5 }
+    "longestStreakDays": null,    // or a whole number of days
+    "recentRuns": []              // optional: [{ "date": "YYYY-MM-DD", "km": 6, "time": "45:10", "pace": "7:32" }]
+  }
+  ```
+  No other fields are allowed. The build validates the file with zod and fails with a message naming the field if it is malformed; `pnpm check-content` runs a quicker check. If the file is missing, every tile shows the placeholder.
+- **Log:** `pnpm add-entry` → "Fitness log" adds a dated entry under a `## Log` heading at the end of `content/fitness.md`:
   ```markdown
   ## YYYY-MM-DD · Optional heading
   What you did...
   ```
-- **Images:** `pnpm add-entry` → "Fitness image" copies a photo into `content/fitness/` and prints the Markdown to paste.
+- **Images and video:** `pnpm add-entry` → "Fitness image" copies a photo into `content/fitness/` (served at `/fitness/<file>`) and prints the Markdown to paste. Wrap a YouTube embed in `<div class="video-embed">…</div>` so it scales at 16:9; put a single image in `<figure class="story-figure">…</figure>` to get the card frame.
 
 ### 6. Thoughts
 - **Path:** `content/thoughts/`
