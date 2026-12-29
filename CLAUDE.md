@@ -114,3 +114,10 @@ The server has the ZeppBridge MCP connected (read-only, local; no network port).
 
 Times are `m:ss`, `mm:ss` or `h:mm:ss`. Any stat can be `null`; the site then shows a dashed
 "From my watch soon" placeholder instead of a number.
+
+## Resume
+
+- The site serves `app/public/resume.pdf` at /resume.pdf; the Résumé buttons (home hero, About) point there.
+- The LaTeX source is kept out of this public repo on purpose (his choice). To update the resume, Bhavansh sends a new PDF (or the .tex to build), and you replace `app/public/resume.pdf`, keeping it one page.
+- The phone number on it is public on purpose (his choice, 29 Dec 2026).
+

@@ -7,7 +7,7 @@ Hi, I'm Bhavansh Gupta. I'm a software engineer who enjoys building robust backe
 
 I'm currently focused on distributed systems, systems at scale and learning new things on the go. Outside of work, I enjoy reading, running & gym workouts, and tinkering with ideas I find interesting.
 
-[Download my Resume (PDF)](https://drive.google.com/file/d/1To9h4AdAoV8XvEqtKeKRVt8IdHI3cqUU/view)
+[Download my Resume (PDF)](/resume.pdf)
 
 ---
 

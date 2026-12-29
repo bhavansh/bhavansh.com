@@ -186,8 +186,7 @@ export function excerpt(markdown: string, max = 180): string {
 }
 
 /** Fallback when about.md has no résumé link. */
-export const RESUME_URL =
-  "https://drive.google.com/file/d/1To9h4AdAoV8XvEqtKeKRVt8IdHI3cqUU/view";
+export const RESUME_URL = "/resume.pdf";
 
 /** schema.org Person for the site owner (used on home and about). */
 export function personSchema({
