@@ -6,7 +6,7 @@
  * 100 kg (the "double digits" line). Deliberately compact: running is the
  * headline, weight is the side note.
  */
-import { goal } from "@/data/fitness";
+import { goal, weightNote, type WeightPoint } from "@/data/fitness";
 import { formatKg, formatYearMonth, getWeightSummary } from "@/lib/fitness";
 
 type Props = { class?: string; showGoal?: boolean };
@@ -20,10 +20,29 @@ const PAD_X = 10;
 const PAD_Y = 12;
 const GUIDE_KG = 100;
 
-const monthIndex = (m: string) => {
-  const [y, mo] = m.split("-").map(Number);
-  return y * 12 + (mo - 1);
+/** Months since year 0, with the day as a fraction of the month. */
+const monthIndex = (p: Pick<WeightPoint, "month" | "day">) => {
+  const [y, mo] = p.month.split("-").map(Number);
+  return y * 12 + (mo - 1) + ((p.day ?? 15) - 1) / 31;
 };
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+const pointLabel = (p: WeightPoint, long = false) =>
+  p.day
+    ? `${p.day} ${MONTHS[Number(p.month.slice(5)) - 1]} ${p.month.slice(0, 4)}`
+    : formatYearMonth(p.month, long);
 
 let chart:
   | {
@@ -39,15 +58,15 @@ if (summary && summary.points.length > 1) {
   const kgs = points.map(p => p.kg);
   const top = Math.max(...kgs, GUIDE_KG) + 1;
   const bottom = Math.min(...kgs, GUIDE_KG) - 3;
-  const first = monthIndex(points[0].month);
-  const span = Math.max(monthIndex(points[points.length - 1].month) - first, 1);
+  const first = monthIndex(points[0]);
+  const span = Math.max(monthIndex(points[points.length - 1]) - first, 1);
   const round = (n: number) => Math.round(n * 10) / 10;
-  const x = (m: string) =>
-    round(PAD_X + ((monthIndex(m) - first) / span) * (W - PAD_X * 2));
+  const x = (p: WeightPoint) =>
+    round(PAD_X + ((monthIndex(p) - first) / span) * (W - PAD_X * 2));
   const y = (kg: number) =>
     round(PAD_Y + ((top - kg) / (top - bottom)) * (H - PAD_Y * 2));
   const dots = points.map((p, i) => ({
-    x: x(p.month),
+    x: x(p),
     y: y(p.kg),
     approx: !!p.approx,
     last: i === points.length - 1,
@@ -65,7 +84,7 @@ const chartLabel = summary
   ? `Weight: ${summary.points
       .map(
         p =>
-          `${formatYearMonth(p.month, true)} ${p.approx ? "around " : ""}${formatKg(p.kg)} kg`
+          `${pointLabel(p, true)} ${p.approx ? "around " : ""}${formatKg(p.kg)} kg`
       )
       .join(", ")}. The dashed line marks 100 kg.`
   : "";
@@ -210,7 +229,7 @@ const gradientId = "weight-trend-fill";
                 <circle
                   cx={d.x}
                   cy={d.y}
-                  r={d.last ? 4.5 : 3.5}
+                  r={d.last ? 4.5 : 3}
                   class:list={[
                     d.approx ? "fill-surface stroke-accent" : "fill-accent",
                   ]}
@@ -240,10 +259,12 @@ const gradientId = "weight-trend-fill";
               )}
             </span>
             <span class="text-accent">
-              {formatYearMonth(summary.current.month)} ·{" "}
-              {formatKg(summary.current.kg)} kg
+              {pointLabel(summary.current)} · {formatKg(summary.current.kg)} kg
             </span>
           </div>
+          {weightNote && (
+            <p class="text-muted-foreground mt-2 text-xs">{weightNote}</p>
+          )}
         </>
       )}
     </div>

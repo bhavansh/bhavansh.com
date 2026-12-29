@@ -28,13 +28,13 @@ The biggest change was adding supplements to my food. I didn't think I would end
 
 I also added more salads. (A note from experience: always add fibre to your food, add isabgol if you have to, but don't cut carbs like an idiot without adequate fibre, or else you are going to be shitting bricks or not shitting at all 🤣)
 
-My office is in Mumbai on a hybrid setup, so on my Mumbai days I work out at home. I follow this video by Chloe Ting, which was easy enough for me to manage at 110 kg. Back then it left me too tired to do anything after it. Now, at 97 kg, it is where I start, and I add more home exercises after it.
+My office is in Mumbai on a hybrid setup, so on my Mumbai days I work out at home. I follow this video by Chloe Ting, which was easy enough for me to manage at 110 kg. Back then it left me too tired to do anything after it. Now, at around 95 to 97 kg, it is where I start, and I add more home exercises after it.
 
 <div class="video-embed">
   <iframe src="https://www.youtube-nocookie.com/embed/KRS57hx3o6E" title="Chloe Ting home workout video on YouTube" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
-On my days at home, I start the morning with a light jog of about 3 km. My pace used to be a horrendous 9 min/km. Now it is an OK 7.5 min/km. The rainy season kept me from running much, so I am getting back on track. My goal is a comfortable 6.5 min/km within the next 3 months. It sounds easy. You should see how tired I am after my runs.
+On my days at home, I start the morning with a light jog of about 3 km. My pace used to be a horrendous 9 min/km. Now it is around 6:40 min/km, and I can do 3 km in under 20 minutes, which feels pretty sweet. The rainy season kept me from running much, so I am getting back on track. My goal is a comfortable 6.5 min/km within the next 3 months. It sounds easy. You should see how tired I am after my runs.
 
 After the jog I squeeze in a 3 km walk, 6 km in all. The real limit is time: I try to wrap it all up in under an hour, so as I get faster, the distance will keep going up.
 
@@ -63,7 +63,7 @@ What carried me through was the change itself. As you see your weight, your phys
 Running at over 100 kg is a different ballgame. Never run like a maniac. Keep a consistent pace, and if your breathing gets very heavy, rest. Run too fast and you might end up hurting your knees. Keep your strides short: it is actually better, and it burns more energy than jumping and running like a monkey.
 
 ## Double digits, and what comes next
-My goal was to enter 2027 weighing in double digits. I am at 97 kg now, down from 113 kg in April, and I will never enter triple-digit territory again.
+My goal was to enter 2027 weighing in double digits. I weighed 95 kg on 28 December, down from 113 kg in April. It usually moves between 95 and 97 kg, and creatine adds a little. I will never enter triple-digit territory again.
 
 Next up: a comfortable 6.5 min/km pace within 3 months.
 

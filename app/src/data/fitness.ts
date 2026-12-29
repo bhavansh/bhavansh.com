@@ -5,8 +5,9 @@
  * content/fitness/runs.json).
  *
  * HOW TO UPDATE
- * - New weigh-in: add { month: "YYYY-MM", kg } to the END of `weightLog`
- *   (keep it oldest → newest). The weight card, the trend chart, the
+ * - New weigh-in: add { month: "YYYY-MM", day, kg } to the END of
+ *   `weightLog` (keep it oldest → newest; `day` places the point within
+ *   the month on the chart). The weight card, the trend chart, the
  *   "since" line and the journey timeline all read from it. Use
  *   `approx: true` for "around X kg" values; they are drawn hollow.
  * - New month on the journey: add an entry to `timeline` (oldest → newest),
@@ -30,6 +31,8 @@ export type YearMonth = `${number}-${number}`;
 export interface WeightPoint {
   /** "YYYY-MM" */
   month: YearMonth;
+  /** Day of the month, if known; places the point within the month. */
+  day?: number;
   /** Morning weight in kg. */
   kg: number;
   /** "around X kg" rather than a scale reading; drawn hollow. */
@@ -40,10 +43,21 @@ export interface WeightPoint {
 /** Morning weights, oldest → newest. */
 export const weightLog: WeightPoint[] = [
   { month: "2026-04", kg: 113, note: "wake-up call" },
-  { month: "2026-10", kg: 100, approx: true, note: "around 100 kg" },
-  { month: "2026-11", kg: 99 },
-  { month: "2026-12", kg: 97 },
+  { month: "2026-06", day: 22, kg: 108.5 },
+  { month: "2026-07", day: 11, kg: 105.8 },
+  { month: "2026-08", day: 5, kg: 104.7 },
+  { month: "2026-08", day: 30, kg: 103.1 },
+  { month: "2026-09", day: 27, kg: 102.7 },
+  { month: "2026-10", day: 10, kg: 100 },
+  { month: "2026-10", day: 31, kg: 98.9 },
+  { month: "2026-11", day: 11, kg: 98.2 },
+  { month: "2026-12", day: 13, kg: 96 },
+  { month: "2026-12", day: 28, kg: 95 },
 ];
+
+/** Shown under the weight chart. */
+export const weightNote =
+  "It usually moves between 95 and 97 kg, and creatine adds a little.";
 
 /** Milestones on the way down, without dates. */
 export const weightMilestones: { kg: number; note?: string }[] = [
@@ -62,7 +76,7 @@ export interface Pace {
 
 export const pace: Pace = {
   from: "9:00",
-  now: "7:30",
+  now: "6:40",
   target: "6:30",
   targetWithin: "3 months",
 };
@@ -88,7 +102,7 @@ export const routine = {
 export const goal = {
   text: "Enter 2027 in double digits",
   achieved: true,
-  note: "97 kg",
+  note: "95 kg",
 };
 
 export interface TimelineEntry {
@@ -126,14 +140,17 @@ export const timeline: TimelineEntry[] = [
     text: "The opposite of August: my body was fine, but my mind was in turmoil.",
     tone: "low",
   },
-  { start: "2026-10", text: "Around 100 kg." },
+  {
+    start: "2026-10",
+    text: "Down to 100 kg on 10 October, and into double digits by the end of the month.",
+  },
   {
     start: "2026-11",
-    text: "Two weeks of cold and cough hit my runs. I still reached 99 kg.",
+    text: "Two weeks of cold and cough hit my runs. I still got down to 98.2 kg.",
   },
   {
     start: "2026-12",
-    text: "Annual health checkup came back almost all in range. 97 kg: double digits before 2027.",
+    text: "Annual health checkup came back almost all in range. 95 kg by 28 December: double digits before 2027.",
   },
 ];
 

@@ -286,9 +286,9 @@ export function getWeightSummary(): WeightSummary | undefined {
   };
 }
 
-/** Weight recorded in a given month, if any. */
+/** Last weight recorded in a given month, if any. */
 export function weightForMonth(month: YearMonth): WeightPoint | undefined {
-  return weightLog.find(p => p.month === month);
+  return weightLog.findLast(p => p.month === month);
 }
 
 // ---------------------------------------------------------------------------
