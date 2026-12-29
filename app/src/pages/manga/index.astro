@@ -1,6 +1,6 @@
 ---
 /**
- * /manga: "Top picks" (ranked list from app/src/data/manga.ts) followed by
+ * /manga: "Top picks" (unranked set from app/src/data/manga.ts) followed by
  * the panels gallery (images from content/manga/) with a lightbox.
  */
 import Layout from "@/layouts/Layout.astro";
@@ -18,8 +18,7 @@ const panels = getPanels();
 const panelAlt = (index: number) => altFor(index, panels.length);
 
 const title = "Manga";
-const description = "Manga I'd recommend, and panels I keep coming back to.";
-const pad = (n: number) => String(n).padStart(2, "0");
+const description = "Manhwa I'd recommend, and panels I keep coming back to.";
 ---
 
 <Layout title={`${title} | ${config.site.title}`} description={description}>
@@ -34,54 +33,63 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <section aria-labelledby="top-picks-title" class="mb-14">
       <SectionHeading
         label="Top picks"
+        title="Manhwa I'd recommend"
         headingId="top-picks-title"
         class="mb-6!"
       />
       {
         topPicks.length > 0 ? (
-          <ol class="border-border divide-border divide-y border-y">
-            {topPicks.map((pick, i) => (
-              <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-4">
-                <span
-                  aria-hidden="true"
-                  class="text-accent pt-0.5 font-mono text-sm font-medium tabular-nums"
-                >
-                  {pad(i + 1)}
-                </span>
-                <div>
-                  <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    {pick.url ? (
-                      <a
-                        href={pick.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="hover:text-accent rounded-sm font-semibold transition-colors"
-                      >
-                        {pick.title}
-                      </a>
-                    ) : (
-                      <span class="font-semibold">{pick.title}</span>
+          <>
+            <p class="text-muted-foreground -mt-2 mb-6 text-[15px]">
+              In no particular order.
+            </p>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {topPicks.map(pick => (
+                <li class="border-border bg-surface rounded-card flex gap-3 border px-4 py-3.5">
+                  <span
+                    aria-hidden="true"
+                    class="bg-accent mt-[0.55rem] inline-block size-1.5 shrink-0 rounded-full"
+                  />
+                  <div class="min-w-0">
+                    <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      {pick.url ? (
+                        <a
+                          href={pick.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="hover:text-accent rounded-sm font-semibold transition-colors"
+                        >
+                          {pick.title}
+                        </a>
+                      ) : (
+                        <span class="font-semibold">{pick.title}</span>
+                      )}
+                      {pick.status && (
+                        <span class="border-border text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase">
+                          {pick.status}
+                        </span>
+                      )}
+                    </p>
+                    {pick.aka && (
+                      <p class="text-muted-foreground mt-0.5 text-sm">
+                        Also known as {pick.aka}
+                      </p>
                     )}
                     {pick.author && (
-                      <span class="text-muted-foreground text-sm">
+                      <p class="text-muted-foreground mt-0.5 text-sm">
                         {pick.author}
-                      </span>
+                      </p>
                     )}
-                    {pick.status && (
-                      <span class="border-border text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase">
-                        {pick.status}
-                      </span>
+                    {pick.note && (
+                      <p class="text-muted-foreground mt-1 text-[15px]">
+                        {pick.note}
+                      </p>
                     )}
-                  </p>
-                  {pick.note && (
-                    <p class="text-muted-foreground mt-1 truncate text-[15px]">
-                      {pick.note}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <div class="border-border text-muted-foreground rounded-card flex items-center gap-3 border border-dashed p-5 text-sm">
             <span

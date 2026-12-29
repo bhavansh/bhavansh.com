@@ -33,7 +33,7 @@ content/                 all content (Markdown, images, JSON); copy-media.mjs co
   manga/                 manga panel images for /manga (newest first by filename)
 app/                     Astro app
   src/data/fitness.ts    typed fitness facts: weight log, journey timeline, routine, diet, pace, goal, tweets, thanks
-  src/data/manga.ts      `topPicks` for the Manga page (empty until he gives his list)
+  src/data/manga.ts      `topPicks` for the Manga page (his unranked manhwa picks)
   src/lib/               parsers/loaders: about.ts, changelog.ts (now.md), fitness.ts (validates runs.json), manga.ts
   src/components/        Header, Footer, Logo, ThemeToggle, home/*, fitness/*, personal/*, post/*
   src/pages/             routes (index, about, experiments, writings, thoughts, now, fitness, manga, personal, ...)
@@ -64,7 +64,7 @@ add-entry                interactive script to scaffold new content (`pnpm add-e
 - New weigh-in, journey month, routine or diet change, tweet to feature: edit `app/src/data/fitness.ts`
   (instructions at the top of that file). Weights are morning weights only.
 - New project: `content/experiments/<slug>/index.md` (see README for frontmatter).
-- Manga top picks: fill `topPicks` in `app/src/data/manga.ts`. New panel: drop the image in `content/manga/`.
+- Manga top picks: edit `topPicks` in `app/src/data/manga.ts` (unranked, he asked not to order them; no numbers). New panel: drop the image in `content/manga/`.
 
 ## Updating run stats (ZeppBridge)
 

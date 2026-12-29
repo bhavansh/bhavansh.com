@@ -150,16 +150,16 @@ const quickDistances = [
         <dl class="grid grid-cols-3 gap-3">
           <div>
             <dt class={outLabel}>BMR</dt>
-            <dd class={outValue}><span data-out="bmr">—</span></dd>
+            <dd class={outValue}><span data-out="bmr">–</span></dd>
           </div>
           <div>
             <dt class={outLabel}>Maintenance</dt>
-            <dd class={outValue}><span data-out="tdee">—</span></dd>
+            <dd class={outValue}><span data-out="tdee">–</span></dd>
           </div>
           <div>
             <dt class={outLabel}>Gentle deficit</dt>
             <dd class:list={[outValue, "text-accent"]}>
-              <span data-out="deficit">—</span>
+              <span data-out="deficit">–</span>
             </dd>
           </div>
         </dl>
@@ -206,7 +206,7 @@ const quickDistances = [
       >
         <span class={outLabel}>Protein a day</span>
         <span class:list={[outValue, "text-accent block text-2xl"]}>
-          <span data-out="protein">—</span>
+          <span data-out="protein">–</span>
         </span>
       </output>
       <p class="text-muted-foreground mt-auto pt-4 text-sm">
@@ -326,7 +326,7 @@ const quickDistances = [
       >
         <span class={outLabel} data-out="pace-label">Pace</span>
         <span class:list={[outValue, "text-accent block text-2xl"]}>
-          <span data-out="pace-main">—</span>
+          <span data-out="pace-main">–</span>
         </span>
         <span
           class="text-muted-foreground mt-1 block font-mono text-xs tabular-nums"
@@ -341,7 +341,7 @@ const quickDistances = [
 <script>
   type Tool = (form: HTMLFormElement) => void;
 
-  const DASH = "—";
+  const DASH = "–";
 
   function num(form: HTMLFormElement, name: string): number | undefined {
     const el = form.elements.namedItem(name) as HTMLInputElement | null;

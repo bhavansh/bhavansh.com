@@ -109,7 +109,7 @@ export const timeline: TimelineEntry[] = [
   },
   {
     start: "2026-06",
-    text: "I met a wonderful person and made a promise I still mean to keep. That month, a friend asked me to set ambitious goals.",
+    text: "I made a new friend who told me to be ambitious, and I made a promise I still mean to keep.",
   },
   {
     start: "2026-06",
@@ -118,12 +118,12 @@ export const timeline: TimelineEntry[] = [
   },
   {
     start: "2026-08",
-    text: "The most beautiful month of the year.",
+    text: "Happy. New friends and quite a few good memories, but hard on my body.",
     tone: "high",
   },
   {
     start: "2026-09",
-    text: "It felt like the lowest point ever.",
+    text: "The opposite of August: my body was fine, but my mind was in turmoil.",
     tone: "low",
   },
   { start: "2026-10", text: "Around 100 kg." },
@@ -139,9 +139,8 @@ export const timeline: TimelineEntry[] = [
 
 export const diet = {
   supplements: {
-    started: "Avatar whey + Tata Neu whey",
-    now: "Tata Neu plant protein",
-    why: "it's cheaper",
+    started: "Tata 1mg whey",
+    now: "Tata plant protein and Avvatar Essential Protein",
     quote: "Didn't think I'd become a protein bro.",
   },
   fibre:

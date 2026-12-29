@@ -79,7 +79,7 @@ Alternatively, here is the manual guide for each section:
 
 ### 4. Manga (top picks and panels)
 - **Page:** `/manga/`. The old `/panels/` and `/my-corner-of-fun/` URLs redirect there (`app/public/_redirects`).
-- **Top picks:** `app/src/data/manga.ts` exports `topPicks`, a typed, ranked list (`{ title, author?, note?, url?, status?: "reading" | "finished" }`). The first entry is #1. While it is empty the page shows "My top picks are coming soon." Only list titles you have actually named.
+- **Top picks:** `app/src/data/manga.ts` exports `topPicks`, a typed, unranked list (`{ title, aka?, author?, note?, url?, status?: "reading" | "finished" }`). It is not a ranking: the page shows the picks as an unnumbered grid under "Manhwa I'd recommend", in no particular order. `aka` is an alternative name shown under the title. While it is empty the page shows "My top picks are coming soon." Only list titles you have actually named.
 - **Panels path:** `content/manga/`
 - **Panels format:** Drop an image (`.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`) into the folder, or run `pnpm add-entry` and pick "Manga panel", which strips EXIF data and names the file with a timestamp.
 - **Order:** Newest first. During the build `copy-media.mjs` prefixes each file with its modified time, so recently added images come first.

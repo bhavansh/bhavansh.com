@@ -146,9 +146,9 @@ const prose = "app-prose max-w-[70ch] [&>h2:first-child]:mt-0 [&>ul]:ps-5";
                       <time datetime={run.date}>{formatDay(run.date)}</time>
                     </td>
                     <td class="px-5 py-2.5">{formatKm(run.km)} km</td>
-                    <td class="px-5 py-2.5">{run.time ?? "—"}</td>
+                    <td class="px-5 py-2.5">{run.time ?? "–"}</td>
                     <td class="px-5 py-2.5">
-                      {run.pace ? `${run.pace} /km` : "—"}
+                      {run.pace ? `${run.pace} /km` : "–"}
                     </td>
                   </tr>
                 ))}
