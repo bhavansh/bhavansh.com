@@ -1,0 +1,171 @@
+%-------------------------
+% Resume in LaTeX, Bhavansh Gupta
+% Build with resume/build.sh (see the notes at the top of that file).
+% The phone number is never stored here: build.sh passes it in from the
+% RESUME_PHONE environment variable for the "with phone" copy.
+%-------------------------
+
+\documentclass[letterpaper,10.5pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{multicol}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage[top=0.35in, bottom=0.35in, left=0.5in, right=0.5in]{geometry}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+% Set by build.sh for the copy with a phone number; empty otherwise.
+\providecommand{\phoneline}{}
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{#1 \vspace{-4pt}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-4pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeGroup}[1]{
+  \vspace{1pt}
+  \item[]\small{\textbf{#1}}
+  \vspace{-5pt}
+}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.15in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\newcommand{\site}{https://bhavansh.com}
+
+%-------------------------------------------
+\begin{document}
+
+%---------- HEADING ----------
+\begin{center}
+    {\Huge \scshape Bhavansh Gupta} \\ \vspace{2pt}
+    \small
+    \phoneline
+    \href{mailto:bhavanshofficial@gmail.com}{bhavanshofficial@gmail.com} $|$
+    \href{\site}{bhavansh.com} $|$
+    \href{https://linkedin.com/in/bhavanshgupta}{linkedin.com/in/bhavanshgupta} $|$
+    \href{https://github.com/bhavansh}{github.com/bhavansh} $|$
+    Pune, India
+\end{center}
+\vspace{-8pt}
+
+%---------- EXPERIENCE ----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Interactive Brokers}{Jul 2022 -- Present}
+      {Software Engineer I, SWD \& Enterprise Client Integration}{Pune, India}
+
+      % --- Group 1: Funds & Banking Platform ---
+      \resumeGroup{Funds \& Banking Platform \normalfont[\href{\site/writings/decomposing-a-legacy-ejb-monolith-a-system-design-deep-dive/}{Docs}]}
+      \resumeItemListStart
+        \resumeItem{Owned the \href{https://ibkrcampus.com/campus/ibkr-api/account-management-api-legacy/\#account-management-introduction-funds-and-banking}{legacy Funds \& Banking API} used by institutional broker clients: \textbf{30+ transaction types} (ACH, wire, DWAC, FOP, position transfers, deposits, withdrawals and more) and \textbf{100k+ requests a day}, with per-client customizations and burst traffic.}
+        \resumeItem{Led the \href{https://www.interactivebrokers.com/campus/ibkr-api-page/web-api-account-management/\#funds-and-banking}{move to the modern REST API}. Split a Java 8 EJB monolith that ran out of connection-pool capacity under peak and onboarding load into 4 independently deployable modules (Spring Boot REST API, Spring Batch processor, shared library, CLI monitoring app). Kept both APIs running through a 12-month migration and \textbf{ended pool-exhaustion incidents entirely}.}
+        \resumeItem{Designed a state-reconciliation engine that recovers transactions after partial failures. It runs independently of Spring Batch restart semantics, because downstream success or failure lives in external systems, and it removed manual developer triage.}
+        \resumeItem{\textbf{Impact:} releases \textbf{4$\times$} more often (bimonthly to biweekly); batch throughput up \textbf{$\sim$70\%} through a multithreaded, chunk-based redesign; rollbacks down to \textbf{$\sim$20\%} of prior levels; auto-recovery saves \textbf{$\sim$1 hour} of triage per outage across \textbf{100 to 500 stuck transactions}.}
+      \resumeItemListEnd
+
+      % --- Group 2: Payment Integrations ---
+      \resumeGroup{Payment Integrations \normalfont[\href{\site/writings/why-your-webhook-handler-needs-a-state-machine/}{Docs}]}
+      \resumeItemListStart
+        \resumeItem{Integrated \textbf{Plaid} for ACH bank verification and EU payments (GBP and EUR), with a state machine handling polling, webhooks and lifecycle transitions. Carries high-volume daily ACH and EU deposit traffic at \textbf{99.9\% monthly uptime}.}
+        \resumeItem{Added \textbf{Adyen} debit card deposits and \textbf{Zerohash} crypto withdrawals, and drove LATAM expansion with \textbf{SafetyPay} instant deposits in Argentina, Brazil, Chile and Colombia.}
+      \resumeItemListEnd
+
+      % --- Group 3: Real-Time Payments (RTP) ---
+      \resumeGroup{Real-Time Payments (RTP) \normalfont[\href{\site/writings/http-signatures-in-real-time-payments/}{Docs}]}
+      \resumeItemListStart
+        \resumeItem{Built a vendor-agnostic real-time payments platform that routes interbank transfers over \textbf{JPMorgan} and \textbf{Standard Chartered} (5 currencies). Treasury picks the vendor, and outgoing requests are generated from \textbf{SWIFT address book} data.}
+        \resumeItem{Implemented \href{https://datatracker.ietf.org/doc/draft-cavage-http-signatures/}{HTTP Signatures (draft-cavage-12)} to sign outbound calls to the \textbf{JPM Global Payments API}, behind a resilient client that still returns a response when downstream systems fail.}
+        \resumeItem{Added rule-based retries, polling fallbacks and failure-rate alerts. The platform carries high-value daily bulk payments for institutional treasury.}
+      \resumeItemListEnd
+
+      % --- Group 4: Admin Platform ---
+      \resumeGroup{Internal Admin Platform \& Observability \normalfont[\href{\site/writings/building-an-internal-admin-dashboard-with-htmx-and-thymeleaf/}{Docs}]}
+      \resumeItemListStart
+        \resumeItem{Architected an internal dashboard on Spring Boot, Thymeleaf and HTMX: live health metrics from Actuator, Micrometer and \textbf{Prometheus} across \textbf{30+ services}, transaction audit log search, a self-serve query console for sales and ops, Spring Batch job control, config changes with approvals, and RBAC.}
+        \resumeItem{\textbf{Impact:} routine sales queries and config changes no longer need a developer, so turnaround went from \textbf{hours to minutes}.}
+        \resumeItem{Built a Python monitor that polls \textbf{200+ internal endpoints} with retries and alerting.}
+        \resumeItem{Built \textbf{AppManager}, a Java library that gives managed microservices a common control plane on top of Spring Boot Actuator, with standard \texttt{/heartbeat} and \texttt{/healthcheck} endpoints. Defined Spring Boot production-readiness standards and automated JAR deployment pipelines.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {PTC}{Aug 2021 -- Jun 2022}
+      {Software Engineer Intern, Arbortext Content Delivery}{Pune, India}
+      \resumeItemListStart
+        \resumeItem{Wrote deployment and test automation and fixed 50+ SPRs, including critical ones, cutting testing time by \textbf{30\%}. Received the \href{https://www.linkedin.com/posts/bhavanshgupta_intern-ptc-goodies-share-6939163211661197312-yeEy/}{Excellence \& Innovation Award}.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+\vspace{-4pt}
+
+%---------- EDUCATION ----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Pimpri Chinchwad College of Engineering}{Aug 2018 -- Jun 2022}
+      {Bachelor of Engineering in Computer Engineering}{CGPA: 9.84/10}
+  \resumeSubHeadingListEnd
+\vspace{-4pt}
+
+%---------- SKILLS ----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.0in, label={}]
+    \small{\item{
+     \textbf{Languages and databases:} Java, Python, JavaScript, SQL (Oracle), MongoDB \\
+     \textbf{Frameworks and APIs:} Spring Boot, Spring Batch, Spring Security, Thymeleaf, HTMX, HTTP Signatures, Micrometer, Prometheus \\
+     \textbf{Integrations and tools:} Plaid, Adyen, Zerohash, JPM Global Payments, SafetyPay, Docker, Jenkins, Git, IntelliJ IDEA, Postman \\
+    }}
+ \end{itemize}
+\vspace{-4pt}
+
+%---------- ACHIEVEMENTS ----------
+\section{Achievements}
+ \begin{itemize}[leftmargin=0.15in]
+    \small{
+      \item Codeforces Specialist (max 1441) $|$ CodeChef 3$\star$ (1616) $|$ \href{https://www.linkedin.com/posts/bhavanshgupta_coding-acmindia-share-6747803477549842432-k_4Q/}{ACM India Coding Contest, \textbf{top 100 nationally}}
+    }
+ \end{itemize}
+
+%-------------------------------------------
+\end{document}

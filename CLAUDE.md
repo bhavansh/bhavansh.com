@@ -114,3 +114,10 @@ The server has the ZeppBridge MCP connected (read-only, local; no network port).
 
 Times are `m:ss`, `mm:ss` or `h:mm:ss`. Any stat can be `null`; the site then shows a dashed
 "From my watch soon" placeholder instead of a number.
+
+## Resume
+
+- Source: `resume/resume.tex`. Build with `resume/build.sh`; PDFs land in `resume/out/` (git-ignored).
+- The repo is public, so the phone number is never committed. For the copy with a phone number, run `RESUME_PHONE="..." resume/build.sh`; it also writes `resume-with-phone.pdf`. Both copies must stay one page (the script fails otherwise).
+- "Docs" links point at the matching posts under bhavansh.com/writings/.
+- The site's Résumé button still points at the Google Drive PDF. Don't change it or publish a PDF on the site until Bhavansh says so.
