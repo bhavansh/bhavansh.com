@@ -42,7 +42,7 @@ I go to the gym 3 days a week and do home workouts in Mumbai for 2 days. Monday 
 
 Accountability is a big part of this. I created my Twitter account, [bhavanshgupta](https://x.com/bhavanshgupta), and started posting my workouts there. Only 1–2 friends follow me, which makes it easier. Much better than posting on Instagram.
 
-A big thanks to the developer of ZeppBridge: it's a great tool for getting my Amazfit/Zepp data out, and it's where the run stats on this page will come from.
+A big thanks to the developer of ZeppBridge: it's a great tool for getting my Amazfit/Zepp data out, and it's where the run stats on this page come from.
 
 <!-- ui:week -->
 

@@ -40,9 +40,9 @@ const weight = getWeightSummary();
 
 const summary = [
   "Running, lifting and staying consistent.",
+  `Pace from ${pace.from} to ${pace.now} min/km,`,
   weight &&
-    `${formatKg(weight.start.kg)} → ${formatKg(weight.current.kg)} kg since ${formatYearMonth(weight.start.month, true)},`,
-  `pace ${pace.from} → ${pace.now} min/km.`,
+    `and ${formatKg(weight.start.kg)} → ${formatKg(weight.current.kg)} kg along the way.`,
 ]
   .filter(Boolean)
   .join(" ");
