@@ -1,0 +1,111 @@
+---
+/**
+ * Profile photo in an "ID card" frame. Sits rotated 3deg; on hover it
+ * straightens and lifts, and follows the pointer with a small 3D tilt
+ * (fine pointers only, never with reduced motion).
+ */
+import { Image } from "astro:assets";
+import profileImage from "@/assets/profile.png";
+---
+
+<div class="id-card-stage">
+  <figure
+    data-tilt-card
+    class="id-card border-border bg-surface rounded-card relative w-[220px] border p-2.5 sm:w-[240px] md:w-[270px] lg:w-[300px]"
+  >
+    <span
+      class="bg-accent text-accent-foreground absolute -top-3 right-5 z-10 rounded-md px-2 py-1 font-mono text-[11px] leading-none font-medium shadow-sm"
+    >
+      since 2022
+    </span>
+    <Image
+      src={profileImage}
+      alt="Portrait of Bhavansh Gupta"
+      widths={[200, 300, 400, 600, 900]}
+      sizes="(min-width: 1024px) 280px, (min-width: 768px) 250px, (min-width: 640px) 220px, 200px"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-[3/4] w-full rounded-[10px] object-cover"
+    />
+    <figcaption
+      class="text-muted-foreground mt-2.5 flex items-center justify-between gap-2 px-1 font-mono text-[10px] tracking-[0.06em] sm:text-[11px] sm:tracking-[0.08em]"
+    >
+      <span>BHAVANSH GUPTA</span>
+      <span>PUNE · IST</span>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .id-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --rz: 3deg;
+    --lift: 0px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 18px 40px -20px rgb(0 0 0 / 0.3);
+    transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry))
+      rotate(var(--rz)) translateY(var(--lift));
+    transition:
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 450ms ease;
+    will-change: transform;
+  }
+  .id-card[data-tilting="true"] {
+    transition:
+      transform 120ms ease-out,
+      box-shadow 450ms ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .id-card:hover {
+      --rz: 0deg;
+      --lift: -6px;
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.05),
+        0 28px 50px -22px rgb(0 0 0 / 0.38);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .id-card {
+      transform: rotate(3deg);
+    }
+  }
+</style>
+
+<script>
+  const MAX_TILT = 6; // degrees
+
+  function bindTilt(): void {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarse = window.matchMedia("(pointer: coarse)");
+    if (reduced.matches || coarse.matches) return;
+
+    document.querySelectorAll<HTMLElement>("[data-tilt-card]").forEach(card => {
+      if (card.dataset.tiltBound === "true") return;
+      card.dataset.tiltBound = "true";
+
+      card.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen")
+          return;
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v));
+        card.dataset.tilting = "true";
+        card.style.setProperty("--ry", `${clamp(x) * 2 * MAX_TILT}deg`);
+        card.style.setProperty("--rx", `${-clamp(y) * 2 * MAX_TILT}deg`);
+      });
+
+      card.addEventListener("pointerleave", () => {
+        card.dataset.tilting = "false";
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", bindTilt);
+</script>

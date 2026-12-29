@@ -1,0 +1,54 @@
+---
+/**
+ * Section label: 8px red square, small mono uppercase label, a hairline
+ * filling the rest of the line and an optional link on the right. An H2
+ * follows when `title` is given; otherwise the label itself is the H2.
+ */
+type Props = {
+  label: string;
+  title?: string;
+  /** id for the heading element, for aria-labelledby on the section */
+  headingId?: string;
+  link?: { href: string; label: string; external?: boolean };
+  class?: string;
+};
+
+const { label, title, headingId, link, class: className } = Astro.props;
+const LabelTag = title ? "p" : "h2";
+---
+
+<div class:list={["mb-8 md:mb-12", className]}>
+  <div class="flex items-center gap-3">
+    <span aria-hidden="true" class="bg-accent size-2 shrink-0"></span>
+    <LabelTag
+      id={title ? undefined : headingId}
+      class="text-muted-foreground font-mono text-xs font-medium tracking-[0.12em] whitespace-nowrap uppercase"
+    >
+      {label}
+    </LabelTag>
+    <span aria-hidden="true" class="bg-border h-px min-w-6 flex-1"></span>
+    {
+      link && (
+        <a
+          href={link.href}
+          {...(link.external
+            ? { target: "_blank", rel: "noopener noreferrer" }
+            : {})}
+          class="text-muted-foreground hover:text-accent shrink-0 rounded-sm text-sm font-medium whitespace-nowrap transition-colors"
+        >
+          {link.label}
+        </a>
+      )
+    }
+  </div>
+  {
+    title && (
+      <h2
+        id={headingId}
+        class="mt-4 max-w-3xl text-2xl font-semibold tracking-[-0.02em] text-balance md:text-[2rem] md:leading-tight"
+      >
+        {title}
+      </h2>
+    )
+  }
+</div>

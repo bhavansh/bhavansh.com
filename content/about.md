@@ -33,3 +33,10 @@ I work on the backend systems that move client money: bank transfers, card depos
 
 ## 2021-08-01 · FSG Intern at PTC
 Wrote automation scripts for deployment and testing that cut testing time by 30%, and fixed 50+ reported issues. Received the Excellence & Innovation Award.
+
+---
+
+## Education
+
+## 2018-08-01 · Bachelor's degree in [Branch] at [College name]
+[Add your degree, college and graduation year.]

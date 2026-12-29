@@ -1,73 +1,175 @@
 ---
+import { getImage } from "astro:assets";
+import profileImage from "@/assets/profile.png";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
+import SectionHeading from "@/components/home/SectionHeading.astro";
+import CurrentlyCard from "@/components/home/CurrentlyCard.astro";
+import ExperienceTimeline from "@/components/home/ExperienceTimeline.astro";
+import EducationList from "@/components/home/EducationList.astro";
+import SocialButtons from "@/components/home/SocialButtons.astro";
+import { getAbout, personSchema, RESUME_URL } from "@/lib/about";
 import config from "@/config";
-import { parseNowEntries, formatMonthYear } from "@/lib/changelog";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 
-import aboutRaw from "../../../content/about.md?raw";
+const about = await getAbout();
+const resumeUrl = about.resumeUrl ?? RESUME_URL;
 
-// Parse frontmatter manually since we're using raw import
-const fmMatch = aboutRaw.match(/^---\n([\s\S]*?)\n---/);
-let title = "About Me";
-let description = "My career, resume, and a bit about me.";
-if (fmMatch) {
-  const fm = fmMatch[1];
-  const tMatch = fm.match(/title:\s*"(.*?)"/);
-  if (tMatch) title = tMatch[1];
-  const dMatch = fm.match(/description:\s*"(.*?)"/);
-  if (dMatch) description = dMatch[1];
-}
+const siteUrl = new URL("/", Astro.site).href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const profileImageUrl = new URL(
+  (await getImage({ src: profileImage, width: 600, format: "jpg" })).src,
+  Astro.site
+).href;
 
-// Split the file at "## Career"
-const parts = aboutRaw.split(/^## Career\s*$/m);
-const topPart = parts[0].replace(/^---\n[\s\S]*?\n---\n/, ""); // strip frontmatter
-const careerPart = parts[1] ? parts[1].trim() : "";
-
-const processor = await createMarkdownProcessor();
-const topHtml = (await processor.render(topPart)).code;
-
-const entries = careerPart ? await parseNowEntries(careerPart, "about.md") : [];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: pageUrl,
+  name: `${about.title} | ${config.site.title}`,
+  mainEntity: personSchema({
+    siteUrl,
+    imageUrl: profileImageUrl,
+    sameAs: config.socials.map(s => s.url),
+  }),
+};
 ---
 
-<Layout title={`${title} | ${config.site.title}`} description={description}>
-  <Header />
+<Layout
+  title={`${about.title} | ${config.site.title}`}
+  description={about.description}
+  ogType="profile"
+  jsonLd={jsonLd}
+>
+  <Header activeNav="about" />
 
-  <Breadcrumb />
+  <main
+    id="main-content"
+    data-backUrl={Astro.url.pathname}
+    class="mx-auto w-full max-w-4xl px-5 sm:px-8"
+  >
+    <header class="pt-10 pb-12 md:pt-16 md:pb-16">
+      <p
+        class="text-muted-foreground flex items-center gap-3 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+      >
+        <span aria-hidden="true" class="bg-accent size-2"></span>
+        Profile
+      </p>
+      <h1
+        class="mt-4 text-4xl font-bold tracking-[-0.04em] text-balance sm:text-5xl"
+      >
+        {about.title}<span class="text-accent">.</span>
+      </h1>
+      <p class="text-muted-foreground mt-3 text-lg">{about.description}</p>
+    </header>
 
-  <Main pageTitle={title} class="app-prose">
-    <div set:html={topHtml} />
-
-    {
-      entries.length > 0 && (
-        <div class="mt-12">
-          <h2 class="mb-6 text-2xl font-semibold">Career</h2>
-          <div class="border-border ml-2 space-y-12 border-l-2 border-dashed pl-6">
-            {entries.map(entry => (
-              <article class="relative">
-                <div class="border-skin-accent bg-skin-fill absolute top-1.5 -left-[35px] h-4 w-4 rounded-full border-2" />
-                <div class="text-accent mb-2 text-sm font-semibold">
-                  {formatMonthYear(entry.date)}
-                </div>
-                {entry.heading && (
-                  <h3 class="mt-0 mb-3 text-xl font-bold">{entry.heading}</h3>
-                )}
-                {entry.html && (
-                  <div
-                    class="prose text-foreground max-w-none"
-                    set:html={entry.html}
-                  />
-                )}
-              </article>
-            ))}
+    <section aria-label="Bio" class="pb-16 md:pb-24">
+      <div class="grid gap-10 md:grid-cols-3 md:gap-10">
+        <div class="min-w-0 md:col-span-2">
+          <div
+            class="app-prose max-w-none text-[17px] leading-relaxed [&>p:first-child]:mt-0"
+            set:html={about.bioHtml}
+          />
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bg-accent text-accent-foreground shadow-soft inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-[filter,transform] hover:-translate-y-px hover:brightness-110"
+            >
+              Résumé
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="size-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.25"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg
+              >
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <SocialButtons />
           </div>
         </div>
+        <CurrentlyCard class="self-start" />
+      </div>
+    </section>
+
+    {
+      about.skills.length > 0 && (
+        <section
+          id="skills"
+          aria-labelledby="skills-title"
+          class="border-border border-t py-16 md:py-24"
+        >
+          <SectionHeading
+            label="Skills"
+            title="What I work with"
+            headingId="skills-title"
+          />
+          <dl class="border-border border-t">
+            {about.skills.map(group => (
+              <div class="border-border grid gap-3 border-b py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
+                <dt class="text-muted-foreground pt-1 font-mono text-xs tracking-[0.08em] uppercase">
+                  {group.label}
+                </dt>
+                <dd>
+                  <ul class="flex flex-wrap gap-2">
+                    {group.items.map(item => (
+                      <li class="border-border bg-surface rounded-md border px-2.5 py-1 font-mono text-[13px]">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )
     }
-  </Main>
+
+    {
+      about.career.length > 0 && (
+        <section
+          id="experience"
+          aria-labelledby="experience-title"
+          class="border-border border-t py-16 md:py-24"
+        >
+          <SectionHeading
+            label="Experience"
+            title="Where I've worked"
+            headingId="experience-title"
+          />
+          <ExperienceTimeline entries={about.career} />
+        </section>
+      )
+    }
+
+    {
+      about.education.length > 0 && (
+        <section
+          id="education"
+          aria-labelledby="education-title"
+          class="border-border border-t py-16 md:py-24"
+        >
+          <SectionHeading label="Education" headingId="education-title" />
+          <EducationList entries={about.education} />
+        </section>
+      )
+    }
+  </main>
 
   <Footer />
 </Layout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const backUrl = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset?.backurl;
+    if (backUrl) sessionStorage.setItem("backUrl", backUrl);
+  });
+</script>

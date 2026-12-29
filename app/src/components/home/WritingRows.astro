@@ -1,0 +1,57 @@
+---
+/**
+ * Latest writings as ledger rows: mono date left, title + description right,
+ * an arrow that slides in on hover, hairlines between rows.
+ */
+import type { CollectionEntry } from "astro:content";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getPostUrl } from "@/utils/getPostPaths";
+import config from "@/config";
+
+type Props = { posts: CollectionEntry<"writings">[]; class?: string };
+const { posts, class: className } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+
+const formatDate = (date: Date, timezone?: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: timezone ?? config.site.timezone,
+  }).format(date);
+---
+
+<ul class:list={["border-border border-t", className]}>
+  {
+    posts.map(({ id, filePath, data }) => (
+      <li class="border-border border-b">
+        <a
+          href={getPostUrl(id, filePath, locale)}
+          class="group grid gap-1.5 rounded-sm py-5 md:grid-cols-[11rem_minmax(0,1fr)_auto] md:gap-8 md:py-6"
+        >
+          <time
+            datetime={data.pubDatetime.toISOString()}
+            class="text-muted-foreground pt-0.5 font-mono text-xs tabular-nums md:text-sm"
+          >
+            {formatDate(data.pubDatetime, data.timezone)}
+          </time>
+          <div class="min-w-0">
+            <h3 class="group-hover:text-accent text-lg leading-snug font-semibold tracking-[-0.01em] text-pretty transition-colors">
+              {data.title}
+            </h3>
+            {data.description && (
+              <p class="text-muted-foreground mt-1.5 line-clamp-2 text-[15px] leading-relaxed">
+                {data.description}
+              </p>
+            )}
+          </div>
+          <IconArrowRight
+            aria-hidden="true"
+            class="text-accent mt-1 hidden size-5 -translate-x-2 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 md:block"
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>

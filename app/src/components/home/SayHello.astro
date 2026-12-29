@@ -1,0 +1,32 @@
+---
+/** Closing call to action with the social buttons. No email address. */
+import SocialButtons from "./SocialButtons.astro";
+---
+
+<section id="contact" aria-labelledby="say-hello-title" class="py-16 md:py-24">
+  <div
+    class="border-accent bg-accent-soft/40 rounded-card relative overflow-hidden border p-7 sm:p-10 md:p-12"
+  >
+    <div class="flex items-center gap-3">
+      <span aria-hidden="true" class="bg-accent size-2 shrink-0"></span>
+      <p
+        class="text-muted-foreground font-mono text-xs font-medium tracking-[0.12em] uppercase"
+      >
+        Contact
+      </p>
+    </div>
+    <h2
+      id="say-hello-title"
+      class="mt-4 text-3xl font-semibold tracking-[-0.03em] md:text-4xl"
+    >
+      Say hello<span class="text-accent">.</span>
+    </h2>
+    <p class="mt-3 max-w-xl text-lg leading-relaxed text-pretty">
+      I'm most active on X and LinkedIn. I'm happy to talk about payments,
+      Spring and backend systems.
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <SocialButtons />
+    </div>
+  </div>
+</section>

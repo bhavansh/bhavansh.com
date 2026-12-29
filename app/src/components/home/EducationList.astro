@@ -1,0 +1,36 @@
+---
+/**
+ * Education entries from content/about.md, in the same ledger rows as the
+ * rest of the site: mono date left, degree + school right.
+ */
+import { formatMonthShort, type TimelineEntry } from "@/lib/about";
+
+type Props = { entries: TimelineEntry[]; class?: string };
+const { entries, class: className } = Astro.props;
+---
+
+<ul class:list={["border-border border-t", className]}>
+  {
+    entries.map(entry => (
+      <li class="border-border grid gap-1.5 border-b py-6 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
+        <p class="text-muted-foreground pt-0.5 font-mono text-xs tabular-nums md:text-sm">
+          <time datetime={entry.dateStr}>{formatMonthShort(entry.date)}</time>
+        </p>
+        <div>
+          <h3 class="text-lg leading-snug font-semibold tracking-[-0.01em]">
+            {entry.role}
+          </h3>
+          {entry.company && (
+            <p class="text-accent mt-0.5 font-medium">{entry.company}</p>
+          )}
+          {entry.html && (
+            <div
+              class="text-muted-foreground [&_a]:text-accent mt-2 text-[15px] leading-relaxed [&_a]:underline"
+              set:html={entry.html}
+            />
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

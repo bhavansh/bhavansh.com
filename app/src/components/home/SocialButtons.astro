@@ -1,0 +1,41 @@
+---
+/**
+ * Outlined pill buttons for the main social profiles (GitHub, LinkedIn, X).
+ * URLs come from the site config so there is one place to change them.
+ */
+import IconGithub from "@/assets/icons/socials/github.svg";
+import IconLinkedin from "@/assets/icons/socials/linkedin.svg";
+import IconX from "@/assets/icons/socials/x.svg";
+import config from "@/config";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const order = [
+  { name: "github", label: "GitHub", Icon: IconGithub },
+  { name: "linkedin", label: "LinkedIn", Icon: IconLinkedin },
+  { name: "x", label: "X", Icon: IconX },
+];
+
+const buttons = order.flatMap(item => {
+  const social = config.socials.find(s => s.name === item.name);
+  return social ? [{ ...item, url: social.url }] : [];
+});
+---
+
+{
+  buttons.map(({ url, label, Icon }) => (
+    <a
+      href={url}
+      target="_blank"
+      rel="me noopener"
+      class:list={[
+        "border-border bg-background text-foreground hover:border-accent/40 hover:bg-accent-soft hover:text-accent inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+        className,
+      ]}
+    >
+      <Icon aria-hidden="true" class="size-4 shrink-0" />
+      <span>{label}</span>
+    </a>
+  ))
+}

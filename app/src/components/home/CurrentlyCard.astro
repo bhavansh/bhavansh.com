@@ -1,0 +1,106 @@
+---
+/**
+ * "Currently" card: the newest entry of content/now.md, cut to a short
+ * plain-text excerpt, plus an "Off the clock" line.
+ */
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getLatestNow, formatMonthShort, excerpt } from "@/lib/about";
+import config from "@/config";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const latest = await getLatestNow();
+---
+
+<aside
+  aria-labelledby="currently-label"
+  class:list={[
+    "border-border bg-surface rounded-card border p-5 sm:p-6",
+    className,
+  ]}
+>
+  <div class="flex items-center gap-2.5">
+    <span
+      aria-hidden="true"
+      class="pulse-dot bg-accent relative size-2 rounded-full"></span>
+    <h3
+      id="currently-label"
+      class="text-muted-foreground font-mono text-xs font-medium tracking-[0.12em] uppercase"
+    >
+      Currently
+    </h3>
+  </div>
+
+  {
+    latest ? (
+      <div class="mt-5">
+        <p class="text-accent font-mono text-xs tabular-nums">
+          <time datetime={latest.dateStr}>{formatMonthShort(latest.date)}</time>
+        </p>
+        {latest.heading && (
+          <p class="mt-1.5 text-lg leading-snug font-semibold tracking-[-0.01em]">
+            {latest.heading}
+          </p>
+        )}
+        {latest.body && (
+          <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+            {excerpt(latest.body, 180)}
+          </p>
+        )}
+      </div>
+    ) : (
+      <p class="text-muted-foreground mt-5 text-sm">Nothing posted yet.</p>
+    )
+  }
+
+  <a
+    href={getRelativeLocaleUrl(locale, "now")}
+    class="group text-accent mt-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium"
+  >
+    More on /now
+    <IconArrowRight
+      aria-hidden="true"
+      class="size-4 transition-transform group-hover:translate-x-0.5"
+    />
+  </a>
+
+  <div class="border-border mt-5 border-t pt-4">
+    <p
+      class="text-muted-foreground font-mono text-[11px] tracking-[0.12em] uppercase"
+    >
+      Off the clock
+    </p>
+    <p class="mt-1 text-sm">Reading · Running · Weightlifting</p>
+  </div>
+</aside>
+
+<style>
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--accent);
+    animation: pulse-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    80%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>

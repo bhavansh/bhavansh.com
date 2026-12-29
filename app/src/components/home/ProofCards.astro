@@ -1,0 +1,63 @@
+---
+/**
+ * A row of small "proof" cards: one figure in mono + a one-line caption.
+ * Every figure comes from content/about.md.
+ */
+type Proof = { figure: string; caption: string };
+
+type Props = { items?: Proof[]; class?: string };
+
+const defaultItems: Proof[] = [
+  {
+    figure: "2022",
+    caption: "Building payment backends at Interactive Brokers",
+  },
+  {
+    figure: "4×",
+    caption:
+      "More frequent releases after splitting an EJB monolith into 4 Spring Boot modules",
+  },
+  { figure: "~70%", caption: "Faster batch throughput from the same split" },
+  {
+    figure: "5",
+    caption: "Currencies on a real-time payments platform across banks",
+  },
+];
+
+const { items = defaultItems, class: className } = Astro.props;
+---
+
+<ul
+  class:list={["grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4", className]}
+  aria-label="Highlights"
+>
+  {
+    items.map(({ figure, caption }) => (
+      <li class="proof-card border-border bg-surface rounded-card hover:shadow-soft relative overflow-hidden border p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 sm:p-5">
+        <p class="text-accent font-mono text-[1.75rem] leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
+          {figure}
+        </p>
+        <p class="text-muted-foreground mt-3 text-[13px] leading-snug sm:text-sm">
+          {caption}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Red top border that draws in on hover */
+  .proof-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+  }
+  .proof-card:hover::before {
+    transform: scaleX(1);
+  }
+</style>

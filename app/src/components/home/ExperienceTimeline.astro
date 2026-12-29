@@ -1,0 +1,46 @@
+---
+/**
+ * Ledger-style career timeline: mono date range on the left, role, company
+ * and the entry's Markdown body on the right, along a hairline with red dots.
+ */
+import { careerRange, type TimelineEntry } from "@/lib/about";
+
+type Props = { entries: TimelineEntry[]; class?: string };
+const { entries, class: className } = Astro.props;
+---
+
+<ol class:list={["relative", className]}>
+  {
+    entries.map((entry, index) => {
+      const range = careerRange(entries, index);
+      return (
+        <li class="group grid md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
+          <p class="text-muted-foreground hidden pt-0.5 font-mono text-sm tabular-nums md:block">
+            {range}
+          </p>
+          <div class="border-border relative border-l pb-12 pl-6 group-last:pb-0 sm:pl-8">
+            <span
+              aria-hidden="true"
+              class="bg-accent ring-background absolute top-[0.55rem] -left-[4.5px] size-2 rounded-full ring-4"
+            />
+            <p class="text-muted-foreground mb-1.5 font-mono text-xs tabular-nums md:hidden">
+              {range}
+            </p>
+            <h3 class="text-lg leading-snug font-semibold tracking-[-0.01em]">
+              {entry.role}
+            </h3>
+            {entry.company && (
+              <p class="text-accent mt-0.5 font-medium">{entry.company}</p>
+            )}
+            {entry.html && (
+              <div
+                class="text-foreground/85 [&_a]:text-accent [&_li]:marker:text-accent mt-3 max-w-2xl text-[15px] leading-relaxed [&_a]:underline [&_a]:underline-offset-2 [&_li]:mt-2 [&_li]:pl-1 [&_p+ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
+                set:html={entry.html}
+              />
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
