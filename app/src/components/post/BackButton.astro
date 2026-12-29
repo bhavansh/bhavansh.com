@@ -1,0 +1,60 @@
+---
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  /** Fallback target when there is no stored back URL. Defaults to home. */
+  href?: string;
+  /** Use the URL stored by list pages (Main.astro) when available. */
+  useStoredUrl?: boolean;
+  /** Link text. Defaults to the translated "Go back". */
+  label?: string;
+};
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const {
+  href = getRelativeLocaleUrl(locale, ""),
+  useStoredUrl = true,
+  label = t.post.goBack,
+} = Astro.props;
+---
+
+{
+  config.features.showBackButton && (
+    <div class="app-layout mt-10 mb-2 flex items-center justify-start">
+      <a
+        id="back-button"
+        href={href}
+        data-use-stored={useStoredUrl ? "true" : undefined}
+        class="text-muted-foreground hover:text-accent group inline-flex items-center gap-1.5 rounded-sm font-mono text-xs transition-colors"
+      >
+        <IconArrowLeft
+          aria-hidden="true"
+          class="inline-block size-4 transition-transform group-hover:-translate-x-0.5 rtl:rotate-180"
+        />
+        <span>{label}</span>
+      </a>
+    </div>
+  )
+}
+
+<script>
+  function updateGoBackUrl() {
+    const backButton: HTMLAnchorElement | null = document.querySelector(
+      "#back-button[data-use-stored]"
+    );
+
+    const backUrl = sessionStorage.getItem("backUrl");
+
+    if (backUrl && backButton) {
+      backButton.href = backUrl;
+    }
+  }
+
+  document.addEventListener("astro:page-load", updateGoBackUrl);
+  updateGoBackUrl();
+</script>

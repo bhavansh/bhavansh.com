@@ -28,7 +28,11 @@ const t = useTranslations(locale);
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.writingsTitle} pageDesc={t.pages.writingsDesc}>
+  <Main
+    pageTitle={t.pages.writingsTitle}
+    pageDesc={t.pages.writingsDesc}
+    label={`Writing · ${page.total} ${page.total === 1 ? "entry" : "entries"}`}
+  >
     <ul>
       {page.data.map(data => <Card {...data} />)}
     </ul>

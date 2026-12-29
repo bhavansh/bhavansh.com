@@ -5,10 +5,15 @@ import config from "@/config";
 type Props = {
   pageTitle: string | [string, string];
   pageDesc?: string;
+  /** Small mono label above the title. Defaults to the page title. */
+  label?: string;
   class?: string;
 };
 
-const { pageTitle, pageDesc, class: className } = Astro.props;
+const { pageTitle, pageDesc, label, class: className } = Astro.props;
+
+const titleText = Array.isArray(pageTitle) ? pageTitle.join(" ") : pageTitle;
+const eyebrow = label ?? titleText;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const backUrl = config.features.showBackButton
@@ -21,8 +26,26 @@ const backUrl = config.features.showBackButton
   id="main-content"
   class:list={["app-layout pb-4", className]}
 >
-  <h1 class="text-2xl font-semibold sm:text-3xl">{pageTitle}</h1>
-  <p class="mt-2 mb-6 italic">{pageDesc}</p>
+  <header class="not-prose border-border mb-8 border-b pb-6">
+    <p
+      class="text-muted-foreground flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+    >
+      <span aria-hidden="true" class="bg-accent inline-block size-2"></span>
+      {eyebrow}
+    </p>
+    <h1
+      class="text-foreground mt-3 text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.02em] text-balance sm:text-5xl"
+    >
+      {titleText}
+    </h1>
+    {
+      pageDesc && (
+        <p class="text-muted-foreground mt-3 max-w-[60ch] text-base sm:text-lg">
+          {pageDesc}
+        </p>
+      )
+    }
+  </header>
   <slot />
 </main>
 

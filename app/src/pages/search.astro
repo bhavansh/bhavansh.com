@@ -32,7 +32,11 @@ const t = useTranslations(locale);
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.searchTitle} pageDesc={t.pages.searchDesc}>
+  <Main
+    pageTitle={t.pages.searchTitle}
+    pageDesc={t.pages.searchDesc}
+    label="Search · Full text"
+  >
     <div
       id="pagefind-search"
       transition:persist
@@ -66,9 +70,9 @@ const t = useTranslations(locale);
       // Display warning inn dev mode
       if (import.meta.env.DEV) {
         pageFindSearch.innerHTML = `
-            <div class="bg-muted/75 rounded p-4 space-y-4 mb-4">
+            <div class="bg-surface border border-border rounded-card p-4 space-y-4 mb-4">
               <p><strong>DEV mode Warning! </strong>You need to build the project at least once to see the search results during development.</p>
-              <code class="block bg-black text-white px-2 py-1 rounded">pnpm run build</code>
+              <code class="block bg-muted text-foreground font-mono px-2 py-1 rounded-md">pnpm run build</code>
             </div>
           `;
       }
@@ -124,51 +128,128 @@ const t = useTranslations(locale);
 
 <style is:global>
   #pagefind-search {
-    --pagefind-ui-font: var(--font-app);
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-font:
+      "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --pagefind-ui-text: var(--foreground);
     --pagefind-ui-background: var(--background);
     --pagefind-ui-border: var(--border);
     --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-tag: var(--background);
-    --pagefind-ui-border-radius: 0.375rem;
+    --pagefind-ui-tag: var(--muted);
+    --pagefind-ui-border-radius: 14px;
     --pagefind-ui-border-width: 1px;
-    --pagefind-ui-image-border-radius: 8px;
+    --pagefind-ui-image-border-radius: 10px;
     --pagefind-ui-image-box-ratio: 3 / 2;
 
     form::before {
-      background-color: var(--foreground);
+      background-color: var(--muted-foreground);
     }
 
-    input {
+    .pagefind-ui__search-input {
       font-weight: 400;
+      color: var(--foreground);
+      background-color: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 999px;
+      transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
     }
 
-    input:focus-visible {
-      outline: 1px solid var(--accent);
+    .pagefind-ui__search-input::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
     }
 
-    .pagefind-ui__result-title a {
+    .pagefind-ui__search-input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pagefind-ui__search-clear {
+      color: var(--muted-foreground);
+      background-color: transparent;
+      border-radius: 999px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.75rem;
+    }
+
+    .pagefind-ui__search-clear:hover {
       color: var(--accent);
-      outline-offset: 1px;
-      outline-color: var(--accent);
-      text-decoration-style: dashed;
-      text-underline-offset: 4px;
     }
 
-    .pagefind-ui__result-title a:focus-visible,
-    .pagefind-ui__search-clear:focus-visible {
-      text-decoration-line: none;
-      outline-width: 2px;
-      outline-style: dashed;
+    .pagefind-ui__message {
+      color: var(--muted-foreground);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pagefind-ui__result {
+      border-top: 1px solid var(--border);
     }
 
     .pagefind-ui__result:last-of-type {
-      border-bottom: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pagefind-ui__result-title {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .pagefind-ui__result-title a,
+    .pagefind-ui__result-link {
+      color: var(--foreground);
+      outline-offset: 2px;
+      outline-color: var(--accent);
+      text-decoration: none;
+      transition: color 150ms ease;
+    }
+
+    .pagefind-ui__result-title a:hover,
+    .pagefind-ui__result-link:hover {
+      color: var(--accent);
+    }
+
+    .pagefind-ui__result-title a:focus-visible,
+    .pagefind-ui__result-link:focus-visible,
+    .pagefind-ui__search-clear:focus-visible,
+    .pagefind-ui__button:focus-visible {
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    .pagefind-ui__result-excerpt {
+      color: var(--muted-foreground);
+    }
+
+    mark {
+      color: var(--foreground);
+      background-color: var(--accent-soft);
+      border-radius: 3px;
+      padding: 0 2px;
     }
 
     .pagefind-ui__result-nested .pagefind-ui__result-link:before {
       font-family: system-ui;
+      color: var(--accent);
+    }
+
+    .pagefind-ui__button {
+      color: var(--foreground);
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .pagefind-ui__button:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
     }
   }
 </style>

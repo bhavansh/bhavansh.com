@@ -5,9 +5,9 @@ import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 type Props = {
-  hideEditPost?: CollectionEntry<"thoughts">["data"]["hideEditPost"];
+  hideEditPost?: boolean;
   class?: string;
-  post: CollectionEntry<"thoughts">;
+  post: CollectionEntry<"writings" | "thoughts">;
 };
 
 const { hideEditPost, post, class: className = "" } = Astro.props;
@@ -26,11 +26,11 @@ const t = useTranslations(Astro.currentLocale);
       target="_blank"
       rel="noopener noreferrer"
       class:list={[
-        "hover:text-accent text-muted-foreground flex justify-baseline gap-1.5",
+        "hover:text-accent text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs transition-colors",
         className,
       ]}
     >
-      <IconEdit class="inline-block" />
+      <IconEdit aria-hidden="true" class="inline-block size-4" />
       <span>{t.post.editPage}</span>
     </a>
   )

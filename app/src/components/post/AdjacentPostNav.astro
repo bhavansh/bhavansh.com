@@ -1,0 +1,73 @@
+---
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+export type AdjacentPost = {
+  id: string;
+  title: string;
+  filePath: string | undefined;
+} | null;
+
+type Props = {
+  prevPost: AdjacentPost;
+  nextPost: AdjacentPost;
+  collection?: "writings" | "thoughts";
+};
+
+const { prevPost, nextPost, collection = "writings" } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const card =
+  "group border-border bg-surface rounded-card flex w-full flex-col gap-1.5 border p-4 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-soft motion-reduce:hover:translate-y-0";
+const label =
+  "text-muted-foreground group-hover:text-accent inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.08em] uppercase transition-colors";
+---
+
+{
+  (prevPost || nextPost) && (
+    <nav
+      data-pagefind-ignore
+      aria-label="Adjacent posts"
+      class="my-8 grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
+      {prevPost && (
+        <a
+          href={getPostUrl(prevPost.id, prevPost.filePath, locale, collection)}
+          class={card}
+        >
+          <span class={label}>
+            <IconArrowLeft
+              aria-hidden="true"
+              class="inline-block size-3.5 rtl:rotate-180"
+            />
+            {t.post.previousPost}
+          </span>
+          <span class="text-foreground font-semibold tracking-[-0.01em]">
+            {prevPost.title}
+          </span>
+        </a>
+      )}
+      {nextPost && (
+        <a
+          href={getPostUrl(nextPost.id, nextPost.filePath, locale, collection)}
+          class:list={[card, "items-end text-end sm:col-start-2"]}
+        >
+          <span class={label}>
+            {t.post.nextPost}
+            <IconArrowRight
+              aria-hidden="true"
+              class="inline-block size-3.5 rtl:rotate-180"
+            />
+          </span>
+          <span class="text-foreground font-semibold tracking-[-0.01em]">
+            {nextPost.title}
+          </span>
+        </a>
+      )}
+    </nav>
+  )
+}

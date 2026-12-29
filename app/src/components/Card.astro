@@ -5,7 +5,7 @@ import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
 
 type Props = {
-  variant?: "h2" | "h3";
+  variant?: "h2" | "h3" | "h4";
 } & CollectionEntry<"writings" | "thoughts">;
 
 const {
@@ -17,28 +17,46 @@ const {
 } = Astro.props;
 const { remarkPluginFrontmatter } = await render(Astro.props);
 
-const { title, description, ...props } = data;
+const { title, description, pubDatetime, modDatetime, timezone } = data;
 ---
 
-<li class="my-6">
+<li class="border-border border-b first:border-t">
   <a
     href={getPostUrl(id, filePath, Astro.currentLocale, collection)}
     class:list={[
-      "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
+      "group grid grid-cols-1 gap-x-6 gap-y-1.5 py-5 sm:grid-cols-[7.5rem_1fr]",
+      "rounded-sm focus-visible:outline-offset-4",
     ]}
   >
-    <Heading transition:name={toTransitionName(id)}>
-      {title}
-    </Heading>
+    <Datetime
+      {pubDatetime}
+      {modDatetime}
+      {timezone}
+      compact
+      class="sm:pt-[0.3rem]"
+    />
+    <div class="min-w-0">
+      <Heading
+        transition:name={toTransitionName(id)}
+        class="text-foreground group-hover:text-accent flex items-baseline gap-2 text-lg leading-snug font-semibold tracking-[-0.01em] transition-colors"
+      >
+        <span>{title}</span>
+        <span
+          aria-hidden="true"
+          class="text-accent -translate-x-1.5 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+          >&rarr;</span
+        >
+      </Heading>
+      {
+        description && (
+          <p class="text-muted-foreground mt-1 text-[15px] leading-relaxed">
+            {description}
+          </p>
+        )
+      }
+      <p class="text-muted-foreground ledger mt-2 text-xs">
+        {remarkPluginFrontmatter.readingTime}
+      </p>
+    </div>
   </a>
-  <div class="flex items-center gap-2">
-    <Datetime {...props} />
-    <span class="text-foreground mx-1 opacity-75">•</span>
-    <span class="text-foreground text-sm italic opacity-75"
-      >{remarkPluginFrontmatter.readingTime}</span
-    >
-  </div>
-  <p>{description}</p>
 </li>

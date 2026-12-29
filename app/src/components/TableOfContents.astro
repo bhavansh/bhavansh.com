@@ -11,21 +11,24 @@ const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3);
 if (tocHeadings.length < 3) return;
 ---
 
-<nav id="toc" aria-label="Table of contents">
+<nav id="toc" aria-label="Table of contents" data-pagefind-ignore>
   <!-- Mobile / Tablet Collapsed TOC -->
-  <details class="border-border mb-8 rounded-lg border px-4 py-3 xl:hidden">
+  <details
+    class="toc-details border-border bg-surface rounded-card mb-8 border px-4 py-3 xl:hidden"
+  >
     <summary
-      class="focus-visible:text-accent cursor-pointer font-semibold outline-none"
+      class="text-muted-foreground focus-visible:text-accent hover:text-foreground flex cursor-pointer items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase outline-none"
     >
-      Table of contents
+      <span aria-hidden="true" class="bg-accent inline-block size-2"></span>
+      On this page
     </summary>
-    <ol class="mt-4 space-y-2 text-sm">
+    <ol class="border-border mt-3 space-y-1.5 border-t pt-3 text-sm">
       {
         tocHeadings.map(heading => (
-          <li class={heading.depth === 2 ? "" : "ml-4"}>
+          <li class={heading.depth === 2 ? "" : "ms-4"}>
             <a
               href={`#${heading.slug}`}
-              class="toc-link text-foreground hover:text-accent focus-visible:text-accent block"
+              class="toc-link text-foreground hover:text-accent focus-visible:text-accent block py-0.5"
             >
               {heading.text}
             </a>
@@ -38,23 +41,30 @@ if (tocHeadings.length < 3) return;
   <!-- Desktop Sticky Rail -->
   <!-- It uses absolute positioning relative to the main content area so it sits outside the reading column -->
   <div
-    class="absolute top-0 left-[100%] ml-8 hidden h-full w-52 xl:block 2xl:w-60"
+    class="absolute top-0 left-[100%] ms-8 hidden h-full w-52 xl:block 2xl:w-60"
   >
-    <div class="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto">
-      <h2 class="mb-4 text-lg font-semibold">Table of contents</h2>
-      <ol class="border-border relative space-y-2 border-l text-sm">
+    <div
+      class="border-border bg-surface rounded-card sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border p-4"
+    >
+      <h2
+        class="text-muted-foreground mb-3 flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+      >
+        <span aria-hidden="true" class="bg-accent inline-block size-2"></span>
+        On this page
+      </h2>
+      <ol class="border-border relative space-y-0.5 border-s text-[13px]">
         <div
           id="toc-indicator"
-          class="bg-accent absolute left-[-1px] w-[2px] transition-all duration-300"
+          class="bg-accent absolute -start-px w-[2px] transition-all duration-300"
           style="top: 0; height: 0;"
         >
         </div>
         {
           tocHeadings.map(heading => (
-            <li class={heading.depth === 2 ? "pl-4" : "pl-8"}>
+            <li class={heading.depth === 2 ? "ps-3" : "ps-6"}>
               <a
                 href={`#${heading.slug}`}
-                class="toc-link text-foreground hover:text-accent focus-visible:text-accent block py-1 opacity-75 transition-opacity hover:opacity-100"
+                class="toc-link text-foreground hover:text-accent focus-visible:text-accent block py-1 leading-snug opacity-75 transition-opacity hover:opacity-100"
                 data-slug={heading.slug}
               >
                 {heading.text}

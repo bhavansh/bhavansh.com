@@ -1,5 +1,4 @@
 ---
-import LinkButton from "@/components/LinkButton.astro";
 import { tplStr, useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -31,24 +30,34 @@ const items = await Promise.all(
 
 {
   items.some(({ Icon }) => Icon) && (
-    <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-      <span class="italic">{t.post.sharePostIntro}</span>
-      <div class="text-center">
+    <div
+      data-pagefind-ignore
+      class="flex flex-col items-center gap-3 sm:flex-row sm:justify-between"
+    >
+      <span class="text-muted-foreground font-mono text-xs font-medium tracking-[0.12em] uppercase">
+        {t.post.sharePostIntro.replace(/:\s*$/, "")}
+      </span>
+      <ul class="flex flex-wrap items-center justify-center gap-2">
         {items.map(({ url, title, Icon }) =>
           Icon ? (
-            <LinkButton
-              href={`${url}${pageUrl}`}
-              class="scale-90 p-2 hover:rotate-6 sm:p-1"
-              title={title}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
-              <span class="sr-only">{title}</span>
-            </LinkButton>
+            <li>
+              <a
+                href={`${url}${encodeURIComponent(pageUrl.href)}`}
+                title={title}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="border-border text-muted-foreground hover:border-accent/40 hover:bg-accent-soft hover:text-accent inline-flex size-9 items-center justify-center rounded-full border transition-colors"
+              >
+                <Icon
+                  aria-hidden="true"
+                  class="size-[18px] fill-transparent stroke-current stroke-2"
+                />
+                <span class="sr-only">{title}</span>
+              </a>
+            </li>
           ) : null
         )}
-      </div>
+      </ul>
     </div>
   )
 }

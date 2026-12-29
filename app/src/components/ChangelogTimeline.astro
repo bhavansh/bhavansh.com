@@ -1,0 +1,77 @@
+---
+import type { ChangelogEntry } from "@/lib/changelog";
+
+type Props = {
+  entries: ChangelogEntry[];
+  /** Heading level for entry headings. */
+  headingLevel?: "h2" | "h3";
+  /** Highlight the newest entry with a "Latest" badge. */
+  highlightLatest?: boolean;
+  class?: string;
+};
+
+const {
+  entries,
+  headingLevel: Heading = "h2",
+  highlightLatest = true,
+  class: className,
+} = Astro.props;
+
+const monthLabel = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+---
+
+<ol class:list={["relative", className]}>
+  {
+    entries.map((entry, index) => {
+      const isLatest = highlightLatest && index === 0;
+      return (
+        <li class="grid grid-cols-1 gap-x-6 sm:grid-cols-[7.5rem_1fr]">
+          <div class="ledger text-muted-foreground pb-2 text-xs sm:pt-1.5 sm:pb-0">
+            <time datetime={entry.dateStr}>{monthLabel(entry.date)}</time>
+          </div>
+          <div class="border-border relative border-s ps-6 pb-12 sm:ps-8">
+            <span
+              aria-hidden="true"
+              class:list={[
+                "border-accent absolute -start-[5px] top-2 size-[9px] rounded-full border-2",
+                isLatest ? "bg-accent" : "bg-background",
+              ]}
+            />
+            <article
+              class:list={[
+                isLatest &&
+                  "border-border bg-surface rounded-card shadow-soft -mt-1 border p-5 sm:p-6",
+              ]}
+            >
+              {isLatest && (
+                <span class="bg-accent-soft text-accent mb-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.08em] uppercase">
+                  <span
+                    aria-hidden="true"
+                    class="bg-accent inline-block size-1.5 rounded-full"
+                  />
+                  Latest
+                </span>
+              )}
+              {entry.heading && (
+                <Heading class="text-foreground mb-3 text-xl font-semibold tracking-[-0.02em] text-balance">
+                  {entry.heading}
+                </Heading>
+              )}
+              {entry.html && (
+                <div
+                  class="app-prose prose-p:my-3 max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                  set:html={entry.html}
+                />
+              )}
+            </article>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

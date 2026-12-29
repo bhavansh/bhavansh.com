@@ -1,12 +1,16 @@
 ---
 import { getCollection, render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { Image } from "astro:assets";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
-import { Image } from "astro:assets";
+import BackButton from "@/components/post/BackButton.astro";
+import BackToTopButton from "@/components/post/BackToTopButton.astro";
+import PostEnhancements from "@/components/post/PostEnhancements.astro";
+import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
 import config from "@/config";
 
@@ -23,557 +27,343 @@ export async function getStaticPaths() {
 
 const { exp } = Astro.props;
 const { Content, headings } = await render(exp);
+const { title, description, status, startDate, updatedDate, tech, github } =
+  exp.data;
+const demo = exp.data.demo;
 
 const slug = exp.id.split("/")[0];
+const locale = Astro.currentLocale ?? config.site.lang;
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", {
+  date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
 
+const statusLabels: Record<string, string> = {
+  exploring: "Exploring",
+  "in-progress": "In progress",
+  paused: "Paused",
+  completed: "Completed",
+};
+
+const hasUpdate = updatedDate && updatedDate.getTime() !== startDate.getTime();
+
 let ogImageUrl: string | undefined;
-if (typeof exp.data.cover === "string") {
-  ogImageUrl = exp.data.cover;
-} else if ((exp.data.cover as any)?.src) {
-  ogImageUrl = (exp.data.cover as any).src;
+const cover = exp.data.cover;
+if (typeof cover === "string") {
+  ogImageUrl = cover;
+} else if (cover?.src) {
+  ogImageUrl = cover.src;
 } else if (config.features.dynamicOgImage) {
   ogImageUrl = `/experiments/${slug}/index.png`;
 }
 
 const ogImage = ogImageUrl
-  ? new URL(ogImageUrl, Astro.url.origin).href
+  ? new URL(ogImageUrl, Astro.site ?? Astro.url).href
   : undefined;
+
+const pageURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const siteURL = new URL("/", config.site.url).href;
+
+// Resolve related writing slugs to titles where possible.
+const writings = exp.data.related?.length
+  ? await getCollection("writings", ({ data }) => !data.draft)
+  : [];
+const related = (exp.data.related ?? []).map(relSlug => {
+  const clean = relSlug.replace(/^\/+|\/+$/g, "");
+  const post = writings.find(
+    w => getPostSlug(w.id, w.filePath).replace(/^\//, "") === clean
+  );
+  return post
+    ? {
+        href: getPostUrl(post.id, post.filePath, locale),
+        title: post.data.title,
+      }
+    : { href: `/writings/${clean}`, title: clean };
+});
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: title,
+  description,
+  url: pageURL,
+  ...(github && { codeRepository: github }),
+  ...(tech && tech.length > 0 && { keywords: tech.join(", ") }),
+  ...(ogImage && { image: ogImage }),
+  dateCreated: startDate.toISOString(),
+  ...(updatedDate && { dateModified: updatedDate.toISOString() }),
+  author: {
+    "@type": "Person",
+    name: config.site.author,
+    url: siteURL,
+  },
+};
 ---
 
 <Layout
-  title={`${exp.data.title} | ${config.site.title}`}
-  description={exp.data.description}
-  ogImage={ogImage}
+  title={`${title} | ${config.site.title}`}
+  {description}
+  {ogImage}
+  ogType="article"
+  jsonLd={structuredData}
 >
   <Header />
 
-  <div class="mx-auto flex w-full max-w-3xl justify-start px-2">
-    <LinkButton href="/experiments" class="mt-8 mb-2 border-none">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="inline-block h-6 w-6"
-        ><polyline points="15 18 9 12 15 6"></polyline></svg
-      >
-      Back
-    </LinkButton>
-  </div>
+  <BackButton
+    href={getRelativeLocaleUrl(locale, "experiments")}
+    useStoredUrl={false}
+    label="All projects"
+  />
 
-  <main id="main-content" class="app-layout relative" data-pagefind-body>
+  <main
+    id="main-content"
+    class:list={[
+      "app-layout relative",
+      { "mt-10": !config.features.showBackButton },
+    ]}
+    data-pagefind-body
+  >
     <TableOfContents headings={headings} />
 
-    <div class="mb-8">
-      <div class="mb-2">
-        <h1
-          style={{ viewTransitionName: toTransitionName(exp.id) }}
-          class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-        >
-          {exp.data.title}
-        </h1>
-      </div>
-
-      <div
-        class="text-foreground mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm opacity-75"
+    <header class="mb-8">
+      <p
+        class="text-muted-foreground flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+        data-pagefind-ignore
       >
-        <div>
-          {formatDate(exp.data.startDate)}
-          {exp.data.updatedDate ? `- ${formatDate(exp.data.updatedDate)}` : ""}
-        </div>
+        <span aria-hidden="true" class="bg-accent inline-block size-2"></span>
+        Project
+      </p>
+      <h1
+        style={{ viewTransitionName: toTransitionName(exp.id) }}
+        class="text-foreground mt-3 text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-balance sm:text-[2.75rem]"
+      >
+        {title}
+      </h1>
+      <p
+        class="text-muted-foreground mt-4 max-w-[60ch] text-lg leading-relaxed"
+      >
+        {description}
+      </p>
+    </header>
 
+    <section
+      aria-label="Project summary"
+      data-pagefind-ignore
+      class="border-border bg-surface rounded-card relative mb-10 overflow-hidden border p-5 sm:p-6"
+    >
+      <span aria-hidden="true" class="bg-accent absolute inset-y-0 start-0 w-1"
+      ></span>
+      <dl
+        class="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-[auto_1fr]"
+      >
         {
-          exp.data.tech && exp.data.tech.length > 0 && (
+          status && (
             <>
-              <span>•</span>
-              <div class="flex items-center gap-1">
-                {exp.data.tech.join(", ")}
-              </div>
+              <dt class="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase sm:pt-0.5">
+                Status
+              </dt>
+              <dd class="-mt-3 sm:mt-0">
+                <span
+                  class:list={[
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs font-medium",
+                    status === "completed"
+                      ? "bg-accent-soft text-accent"
+                      : "bg-muted text-foreground",
+                  ]}
+                >
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "inline-block size-1.5 rounded-full",
+                      status === "completed"
+                        ? "bg-accent"
+                        : "bg-muted-foreground",
+                    ]}
+                  />
+                  {statusLabels[status] ?? status}
+                </span>
+              </dd>
             </>
           )
         }
-      </div>
-
+        <dt
+          class="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase sm:pt-0.5"
+        >
+          Dates
+        </dt>
+        <dd class="ledger text-foreground -mt-3 text-[13px] sm:mt-0">
+          <time datetime={startDate.toISOString()}>{formatDate(startDate)}</time
+          >
+          {
+            hasUpdate && (
+              <>
+                <span class="text-muted-foreground"> &rarr; </span>
+                <time datetime={updatedDate.toISOString()}>
+                  {formatDate(updatedDate)}
+                </time>
+              </>
+            )
+          }
+        </dd>
+        {
+          tech && tech.length > 0 && (
+            <>
+              <dt class="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase sm:pt-1">
+                Stack
+              </dt>
+              <dd class="-mt-3 sm:mt-0">
+                <ul class="flex flex-wrap gap-1.5">
+                  {tech.map(item => (
+                    <li class="border-border bg-background text-foreground rounded-full border px-2.5 py-0.5 font-mono text-xs">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )
+        }
+      </dl>
       {
-        (exp.data.github || exp.data.demo) && (
-          <div class="mb-8 flex gap-4">
-            {exp.data.github && (
+        (github || demo) && (
+          <div class="border-border mt-5 flex flex-wrap gap-2.5 border-t pt-5">
+            {github && (
               <a
-                href={exp.data.github}
+                href={github}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hover:text-accent flex items-center gap-1 underline decoration-dashed underline-offset-4"
+                class="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition hover:opacity-90"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  aria-hidden="true"
                 >
                   <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
                   <path d="M9 18c-4.51 2-5-2-7-2" />
                 </svg>
-                Repository
+                View on GitHub
               </a>
             )}
-            {exp.data.demo && (
+            {demo && (
               <a
-                href={exp.data.demo}
+                href={demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hover:text-accent flex items-center gap-1 underline decoration-dashed underline-offset-4"
+                class="border-border bg-background text-foreground hover:border-accent/40 hover:bg-accent-soft hover:text-accent inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  aria-hidden="true"
                 >
                   <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                   <polyline points="15 3 21 3 21 9" />
                   <line x1="10" y1="14" x2="21" y2="3" />
                 </svg>
-                Live Demo
+                Live demo
               </a>
             )}
           </div>
         )
       }
+    </section>
 
-      {
-        exp.data.cover && (
-          <div class="border-border mb-8 aspect-video w-full overflow-hidden rounded-lg border">
+    {
+      cover && (
+        <figure class="border-border rounded-card mb-10 aspect-video w-full overflow-hidden border">
+          {typeof cover === "string" ? (
+            <img
+              src={cover}
+              alt={exp.data.coverAlt || `Cover image for ${title}`}
+              class="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
             <Image
-              src={exp.data.cover as any}
-              alt={exp.data.coverAlt || `Cover image for ${exp.data.title}`}
+              src={cover}
+              alt={exp.data.coverAlt || `Cover image for ${title}`}
               class="h-full w-full object-cover"
               width={1200}
               height={675}
             />
-          </div>
-        )
-      }
-    </div>
+          )}
+        </figure>
+      )
+    }
 
     <article
       id="article"
-      class="app-prose max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
+      class="app-prose prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg) max-w-[70ch]"
     >
       <Content />
     </article>
 
-    <hr class="my-8 border-dashed" />
-
-    <ShareLinks />
-
     {
-      exp.data.related && exp.data.related.length > 0 && (
-        <div class="border-border mt-12 border-t border-dashed pt-8">
-          <h2 class="mb-4 text-xl font-bold">Related Writing</h2>
-          <ul class="list-inside list-disc space-y-2">
-            {exp.data.related.map(relSlug => (
-              <li>
+      related.length > 0 && (
+        <section
+          class="mt-14"
+          aria-labelledby="related-writing"
+          data-pagefind-ignore
+        >
+          <div class="mb-4 flex items-center gap-3">
+            <h2
+              id="related-writing"
+              class="text-muted-foreground flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+            >
+              <span aria-hidden="true" class="bg-accent inline-block size-2" />
+              Related writing
+            </h2>
+            <span aria-hidden="true" class="bg-border h-px flex-1" />
+          </div>
+          <ul>
+            {related.map(item => (
+              <li class="border-border border-b first:border-t">
                 <a
-                  href={`/writings/${relSlug}`}
-                  class="text-accent decoration-dashed underline-offset-4 hover:underline"
+                  href={item.href}
+                  class="group text-foreground hover:text-accent flex items-baseline justify-between gap-4 py-3 font-semibold transition-colors"
                 >
-                  {relSlug}
+                  {item.title}
+                  <span
+                    aria-hidden="true"
+                    class="text-accent -translate-x-1.5 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100"
+                  >
+                    &rarr;
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )
     }
+
+    <div class="border-border mt-14 border-t pt-8">
+      <ShareLinks />
+    </div>
+
+    <BackToTopButton />
   </main>
 
   <Footer />
+  <PostEnhancements />
 </Layout>
-
-<script is:inline data-astro-rerun>
-  function createProgressBar() {
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
-
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
-    progressBar.id = "myBar";
-
-    progressContainer.appendChild(progressBar);
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
-
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
-  }
-  updateScrollProgress();
-
-  function addHeadingLinks() {
-    const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
-    );
-    for (const heading of headings) {
-      heading.classList.add("group");
-      const link = document.createElement("a");
-      link.className =
-        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
-      link.href = "#" + heading.id;
-
-      const span = document.createElement("span");
-      span.ariaHidden = "true";
-      span.innerText = "#";
-      link.appendChild(span);
-      heading.appendChild(link);
-    }
-  }
-  addHeadingLinks();
-
-  function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
-
-    for (const codeBlock of codeBlocks) {
-      const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
-
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
-
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
-
-      const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
-      copyButton.innerHTML = copyButtonLabel;
-      codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
-
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-
-      copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
-      });
-    }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
-    }
-  }
-  attachCopyButtons();
-
-  function initLightbox() {
-    const article = document.getElementById("article");
-    if (!article) return;
-
-    const prefersReducedMotion = () =>
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let overlay = null;
-    let lastFocused = null;
-
-    requestAnimationFrame(() => {
-      const images = Array.from(article.querySelectorAll("img"));
-      for (const image of images) {
-        if (image.closest("a")) continue;
-        image.setAttribute("role", "button");
-        image.setAttribute("tabindex", "0");
-        image.setAttribute("aria-haspopup", "dialog");
-        image.setAttribute(
-          "aria-label",
-          image.alt ? `Zoom image: ${image.alt}` : "Zoom image"
-        );
-      }
-    });
-
-    function open(src, alt, trigger) {
-      if (overlay) return;
-      lastFocused = trigger ?? document.activeElement;
-
-      overlay = document.createElement("div");
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute(
-        "aria-label",
-        alt ? `Image preview: ${alt}` : "Image preview"
-      );
-      overlay.className =
-        "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
-
-      const closeButton = document.createElement("button");
-      closeButton.type = "button";
-      closeButton.setAttribute("aria-label", "Close image preview");
-      closeButton.className =
-        "absolute end-4 top-4 rounded p-2 text-3xl leading-none text-white";
-      closeButton.innerHTML = "&#10005;";
-      closeButton.addEventListener("click", close);
-
-      const image = document.createElement("img");
-      image.src = src;
-      image.alt = "";
-      image.className =
-        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain";
-
-      overlay.append(closeButton, image);
-      overlay.addEventListener("click", e => {
-        if (e.target === overlay && currentScale <= 1) close();
-      });
-
-      let currentScale = 1;
-      let translateX = 0;
-      let translateY = 0;
-      let initialDist = 0;
-      let initialScale = 1;
-      let panStartX = 0;
-      let panStartY = 0;
-      let panStartTranslateX = 0;
-      let panStartTranslateY = 0;
-      let lastTapTime = 0;
-
-      function applyTransform() {
-        image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
-      }
-
-      function resetTransform() {
-        currentScale = 1;
-        translateX = 0;
-        translateY = 0;
-        image.style.transform = "";
-      }
-
-      overlay.addEventListener(
-        "touchstart",
-        e => {
-          const t = e.touches;
-          if (t.length === 2) {
-            initialDist = Math.hypot(
-              t[1].clientX - t[0].clientX,
-              t[1].clientY - t[0].clientY
-            );
-            initialScale = currentScale;
-          } else if (t.length === 1) {
-            const now = Date.now();
-            if (now - lastTapTime < 300) {
-              e.preventDefault();
-              if (currentScale > 1) {
-                resetTransform();
-              } else {
-                currentScale = 2;
-                translateX = 0;
-                translateY = 0;
-                applyTransform();
-              }
-              lastTapTime = 0;
-              panStartX = t[0].clientX;
-              panStartY = t[0].clientY;
-              panStartTranslateX = translateX;
-              panStartTranslateY = translateY;
-            } else {
-              lastTapTime = now;
-              if (currentScale > 1) {
-                panStartX = t[0].clientX;
-                panStartY = t[0].clientY;
-                panStartTranslateX = translateX;
-                panStartTranslateY = translateY;
-              }
-            }
-          }
-        },
-        { passive: false }
-      );
-
-      overlay.addEventListener(
-        "touchmove",
-        e => {
-          const t = e.touches;
-          if (t.length === 2) {
-            e.preventDefault();
-            const dist = Math.hypot(
-              t[1].clientX - t[0].clientX,
-              t[1].clientY - t[0].clientY
-            );
-            currentScale = Math.min(
-              4,
-              Math.max(1, initialScale * (dist / initialDist))
-            );
-            applyTransform();
-          } else if (t.length === 1) {
-            if (currentScale > 1) {
-              e.preventDefault();
-              translateX =
-                panStartTranslateX + (t[0].clientX - panStartX) / currentScale;
-              translateY =
-                panStartTranslateY + (t[0].clientY - panStartY) / currentScale;
-              const maxX = Math.max(
-                0,
-                (image.clientWidth - overlay.clientWidth / currentScale) / 2
-              );
-              const maxY = Math.max(
-                0,
-                (image.clientHeight - overlay.clientHeight / currentScale) / 2
-              );
-              translateX = Math.min(maxX, Math.max(-maxX, translateX));
-              translateY = Math.min(maxY, Math.max(-maxY, translateY));
-              applyTransform();
-            } else {
-              e.preventDefault();
-            }
-          }
-        },
-        { passive: false }
-      );
-
-      overlay.addEventListener("touchend", e => {
-        if (e.touches.length === 0 && currentScale <= 1.05) {
-          resetTransform();
-        }
-      });
-
-      overlay.addEventListener("touchcancel", e => {
-        if (e.touches.length === 0 && currentScale <= 1.05) {
-          resetTransform();
-        }
-      });
-
-      document.body.appendChild(overlay);
-      document.body.style.overflow = "hidden";
-      document.addEventListener("keydown", onKeyDown);
-      window.__closeLightbox = close;
-
-      requestAnimationFrame(() => overlay?.classList.add("opacity-100"));
-      closeButton.focus();
-    }
-
-    function close() {
-      if (!overlay) return;
-      const el = overlay;
-      overlay = null;
-      window.__closeLightbox = null;
-
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-      lastFocused?.focus();
-      lastFocused = null;
-
-      if (prefersReducedMotion()) {
-        el.remove();
-        return;
-      }
-      const remove = () => el.remove();
-      el.addEventListener("transitionend", remove, { once: true });
-      setTimeout(remove, 250);
-      el.classList.remove("opacity-100");
-    }
-
-    function onKeyDown(e) {
-      if (e.key === "Escape") {
-        close();
-      } else if (e.key === "Tab") {
-        trapFocus(e);
-      }
-    }
-
-    function trapFocus(e) {
-      if (!overlay) return;
-      const focusables = overlay.querySelectorAll(
-        'a[href], button, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-
-    function triggerFromEvent(e) {
-      const image = e.target.closest("img");
-      if (!image || !article.contains(image) || image.closest("a")) return null;
-      return image;
-    }
-
-    function activate(image) {
-      open(image.currentSrc || image.src, image.alt, image);
-    }
-
-    article.addEventListener("click", e => {
-      const image = triggerFromEvent(e);
-      if (!image) return;
-      e.preventDefault();
-      activate(image);
-    });
-
-    article.addEventListener("keydown", e => {
-      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
-      const image = triggerFromEvent(e);
-      if (!image) return;
-      e.preventDefault();
-      activate(image);
-    });
-  }
-  initLightbox();
-
-  if (!window.__lightboxSwapBound) {
-    window.__lightboxSwapBound = true;
-    document.addEventListener("astro:before-swap", () =>
-      window.__closeLightbox?.()
-    );
-  }
-
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
-</script>

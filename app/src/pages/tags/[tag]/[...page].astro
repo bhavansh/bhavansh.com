@@ -45,8 +45,9 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main
-    pageTitle={`${t.pages.tagTitle}: ${tagName}`}
+    pageTitle={`#${tagName}`}
     pageDesc={`${t.pages.tagDesc} "${tagName}".`}
+    label={`${t.pages.tagTitle} · ${page.total} ${page.total === 1 ? "entry" : "entries"}`}
   >
     <ul>
       {page.data.map(data => <Card {...data} />)}
