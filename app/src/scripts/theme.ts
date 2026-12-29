@@ -1,6 +1,8 @@
 const THEME_KEY = "theme";
 const LIGHT = "light";
 const DARK = "dark";
+const TOGGLE_SELECTOR = "[data-theme-toggle], #theme-btn";
+const FLIP_CLASS = "is-flipping";
 
 function getPreferredTheme(): string {
   const stored = localStorage.getItem(THEME_KEY);
@@ -15,6 +17,8 @@ let themeValue: string =
   (window as unknown as { __theme?: { value: string } }).__theme?.value ??
   getPreferredTheme();
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 function persist(): void {
   localStorage.setItem(THEME_KEY, themeValue);
   reflect();
@@ -24,7 +28,12 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
+
+  const label =
+    themeValue === DARK ? "Switch to light theme" : "Switch to dark theme";
+  document.querySelectorAll(TOGGLE_SELECTOR).forEach(el => {
+    el.setAttribute("aria-label", label);
+  });
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -34,11 +43,31 @@ function reflect(): void {
     ?.setAttribute("content", bg);
 }
 
+function flip(el: HTMLElement): void {
+  if (reducedMotion.matches) return;
+  el.classList.remove(FLIP_CLASS);
+  // Force a reflow so the animation restarts on rapid clicks.
+  void el.offsetWidth;
+  el.classList.add(FLIP_CLASS);
+  el.addEventListener("animationend", () => el.classList.remove(FLIP_CLASS), {
+    once: true,
+  });
+}
+
+function onToggleClick(event: Event): void {
+  themeValue = themeValue === LIGHT ? DARK : LIGHT;
+  persist();
+  flip(event.currentTarget as HTMLElement);
+}
+
 function setup(): void {
   reflect();
-  document.querySelector("#theme-btn")?.addEventListener("click", () => {
-    themeValue = themeValue === LIGHT ? DARK : LIGHT;
-    persist();
+  document.querySelectorAll<HTMLElement>(TOGGLE_SELECTOR).forEach(el => {
+    // Elements kept across view transitions (transition:persist) must not
+    // get a second listener.
+    if (el.dataset.themeBound === "true") return;
+    el.dataset.themeBound = "true";
+    el.addEventListener("click", onToggleClick);
   });
 }
 

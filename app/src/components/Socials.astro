@@ -1,7 +1,10 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import config from "@/config";
-import LinkButton from "./LinkButton.astro";
 
+type Props = HTMLAttributes<"div">;
+
+const { class: className, ...attrs } = Astro.props;
 const { site, socials } = config;
 
 const icons = import.meta.glob<{
@@ -22,14 +25,22 @@ const items = await Promise.all(
 );
 ---
 
-<div class="flex flex-wrap items-center gap-1">
+<div class:list={["flex flex-wrap items-center gap-2", className]} {...attrs}>
   {
     items.map(({ url, title, Icon }) =>
       Icon ? (
-        <LinkButton href={url} class="p-2 hover:rotate-6 sm:p-1" title={title}>
-          <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
+        <a
+          href={url}
+          title={title}
+          rel="me"
+          class="border-border text-muted-foreground hover:border-accent/30 hover:bg-accent-soft hover:text-accent inline-flex size-9 items-center justify-center rounded-full border transition-colors"
+        >
+          <Icon
+            aria-hidden="true"
+            class="size-[18px] fill-transparent stroke-current stroke-2"
+          />
           <span class="sr-only">{title}</span>
-        </LinkButton>
+        </a>
       ) : null
     )
   }

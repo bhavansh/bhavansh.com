@@ -1,0 +1,25 @@
+---
+/**
+ * Monogram logo. It is a button, not a link: clicking it toggles the
+ * light/dark theme (wired up in scripts/theme.ts via [data-theme-toggle]).
+ */
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"button">;
+
+const { class: className, ...attrs } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class:list={[
+    "logo-mark bg-accent text-accent-foreground rounded-logo inline-flex size-9 shrink-0 items-center justify-center text-[17px] leading-none font-bold tracking-[-0.06em] shadow-[0_1px_2px_rgb(0_0_0/0.08)] select-none",
+    className,
+  ]}
+  aria-label="Switch to dark theme"
+  title="Click the logo to switch theme"
+  {...attrs}
+>
+  <span aria-hidden="true" class="-mt-px pe-[0.06em]">bg</span>
+</button>

@@ -1,5 +1,4 @@
 ---
-import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
@@ -12,7 +11,9 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
-  ogType?: "website" | "article";
+  ogType?: "website" | "article" | "profile";
+  /** Structured data rendered as <script type="application/ld+json">. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 };
 
 const { site } = config;
@@ -23,7 +24,13 @@ const {
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
   ogType = "website",
+  jsonLd,
 } = Astro.props;
+
+// Escape "<" so a value can never close the script element early.
+const jsonLdString = jsonLd
+  ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
+  : undefined;
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
 
@@ -49,22 +56,11 @@ const gtagSnippet = `
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Font -->
-    <Font
-      cssVariable="--font-google-sans-code"
-      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
-    />
-
     <!-- Primary meta -->
     <title>{title}</title>
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
-    {
-      site.keywords && (
-        <meta name="keywords" content={site.keywords.join(", ")} />
-      )
-    }
     <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
 
     <!-- Open Graph -->
@@ -95,6 +91,12 @@ const gtagSnippet = `
 
     <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
     <slot name="head" />
+
+    {
+      jsonLdString && (
+        <script type="application/ld+json" is:inline set:html={jsonLdString} />
+      )
+    }
 
     {
       site.googleVerification && (
@@ -139,7 +141,7 @@ const gtagSnippet = `
     <ClientRouter />
   </head>
   <body
-    class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
+    class="bg-background font-app text-foreground selection:bg-accent selection:text-accent-foreground flex min-h-svh flex-col antialiased"
   >
     <slot />
     <script>

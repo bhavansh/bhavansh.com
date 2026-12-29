@@ -13,8 +13,15 @@
       @apply text-foreground mb-3;
     }
 
-    h3 {
-      @apply italic;
+    h1,
+    h2,
+    h3,
+    h4 {
+      @apply font-semibold tracking-[-0.02em] text-balance;
+    }
+
+    h2 {
+      @apply mt-12;
     }
 
     p,
@@ -28,7 +35,7 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-accent decoration-accent/40 hover:decoration-accent font-medium wrap-break-word underline decoration-1 underline-offset-[3px] transition-colors focus-visible:no-underline;
     }
 
     ul {
@@ -56,7 +63,7 @@
     }
 
     figcaption {
-      @apply opacity-75;
+      @apply text-muted-foreground text-sm;
     }
 
     table {
@@ -89,15 +96,19 @@
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      @apply bg-muted text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.875em] font-normal wrap-break-word before:content-none after:content-none;
+    }
+
+    pre {
+      @apply rounded-card font-mono text-[0.875rem] leading-relaxed;
     }
 
     .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
+      @apply flex-[1_0_100%] bg-inherit p-0 text-[inherit];
     }
 
     blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
+      @apply border-s-accent text-muted-foreground [&_p]:text-muted-foreground border-s-[3px] font-normal wrap-break-word not-italic;
     }
 
     details:not(.callout) {
@@ -115,7 +126,12 @@
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    @apply outline-border border-border flex border bg-(--shiki-light-bg) font-mono text-(--shiki-light) [&_span]:text-(--shiki-light);
+  }
+
+  /* Prefer the warm surface over the theme's own background in light mode */
+  html[data-theme="light"] .astro-code {
+    @apply bg-surface;
   }
 
   html[data-theme="dark"] .astro-code {

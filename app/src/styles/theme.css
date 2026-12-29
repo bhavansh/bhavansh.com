@@ -1,34 +1,56 @@
 /* Register design tokens for Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--font-google-sans-code);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-app:
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* rounded-card / rounded-button / rounded-logo */
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-logo: 10px;
+
+  /* shadow-soft */
+  --shadow-soft:
+    0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
 }
 
 /* Light theme values */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  --background: #ffffff;
+  --surface: #faf6f5;
+  --foreground: #171212;
+  --muted: #f1eae9;
+  --muted-foreground: #6b6060;
+  --border: #ece3e2;
+  --accent: #c8102e;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --accent-soft: #fdecee;
+  color-scheme: light;
 }
 
 /* Dark theme values */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --background: #0e0b0b;
+  --surface: #171212;
+  --foreground: #f6f1f0;
+  --muted: #221b1b;
+  --muted-foreground: #a99f9e;
+  --border: #2b2222;
+  --accent: #ff4a5a;
+  --accent-foreground: #1a0a0c;
+  --accent-soft: #2a1216;
+  color-scheme: dark;
 }
