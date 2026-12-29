@@ -222,7 +222,12 @@ export async function renderOgImage({
     fonts: await getOgFonts(),
   });
 
-  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
+  // Flatten to an opaque RGB PNG: some social crawlers reject images with
+  // an alpha channel.
+  const pngBuffer = await sharp(Buffer.from(svg))
+    .flatten({ background: C.background })
+    .png()
+    .toBuffer();
 
   return new Response(new Uint8Array(pngBuffer), {
     headers: { "Content-Type": "image/png" },

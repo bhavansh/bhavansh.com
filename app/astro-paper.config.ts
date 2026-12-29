@@ -8,7 +8,7 @@ export default defineAstroPaperConfig({
     keywords: ["bhavansh", "bhavansh gupta", "bhavansh software", "bhavansh developer", "software engineer", "developer portfolio"],
     author: "Bhavansh Gupta",
     profile: "https://bhavansh.com",
-    ogImage: "site-image.png",
+    ogImage: "social-card.png",
     lang: "en",
     timezone: "Asia/Kolkata",
     dir: "ltr",
