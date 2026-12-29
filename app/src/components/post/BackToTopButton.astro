@@ -1,0 +1,96 @@
+---
+import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import { useTranslations } from "@/i18n";
+
+const t = useTranslations(Astro.currentLocale);
+---
+
+<div
+  id="btt-btn-container"
+  data-pagefind-ignore
+  class:list={[
+    "fixed inset-e-5 bottom-6 z-30 size-12",
+    "pointer-events-none translate-y-4 opacity-0 transition duration-300",
+  ]}
+>
+  <span
+    id="progress-indicator"
+    aria-hidden="true"
+    class="bg-border absolute inset-0 block rounded-full"></span>
+  <button
+    type="button"
+    data-button="back-to-top"
+    aria-label={t.post.backToTop}
+    title={t.post.backToTop}
+    class:list={[
+      "bg-accent text-accent-foreground ring-background absolute inset-[3px] inline-flex items-center justify-center rounded-full ring-2",
+      "shadow-soft transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+    ]}
+  >
+    <IconArrowNarrowUp aria-hidden="true" class="size-5" />
+  </button>
+</div>
+
+<script is:inline data-astro-rerun>
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    backToTopBtn.addEventListener("click", () => {
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent =
+        scrollTotal > 0 ? Math.floor((scrollTop / scrollTotal) * 100) : 0;
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTotal > 0 && scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("pointer-events-auto", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-4", !isVisible);
+        btnContainer.classList.toggle("pointer-events-none", !isVisible);
+        lastVisible = isVisible;
+      }
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+
+    // Replace the listener from a previous page (view transitions).
+    if (window.__bttScroll) {
+      document.removeEventListener("scroll", window.__bttScroll);
+    }
+    window.__bttScroll = onScroll;
+    document.addEventListener("scroll", onScroll);
+    handleScroll();
+  }
+  backToTop();
+</script>

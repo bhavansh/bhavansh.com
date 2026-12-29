@@ -9,31 +9,64 @@ type Props = {
   canonicalURL?: string;
   pubDatetime?: Date;
   modDatetime?: Date | null;
+  /** Post title without the site suffix, used as the JSON-LD headline. */
+  headline?: string;
+  /** Post tags, used as JSON-LD keywords. */
+  tags?: string[];
 };
 
 const { site } = config;
 
-const { title, description, ogImage, canonicalURL, pubDatetime, modDatetime } =
-  Astro.props;
+const {
+  title,
+  description,
+  ogImage,
+  canonicalURL,
+  pubDatetime,
+  modDatetime,
+  headline,
+  tags,
+} = Astro.props;
+
+const pageURL =
+  canonicalURL ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const siteURL = new URL("/", site.url).href;
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  headline: title ?? site.title,
-  image: ogImage,
+  headline: headline ?? title ?? site.title,
+  ...(description && { description }),
+  ...(ogImage && { image: ogImage }),
   ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-  author: [
-    {
-      "@type": "Person",
-      name: site.author,
-      ...(site.profile && { url: site.profile }),
-    },
-  ],
+  dateModified: (modDatetime ?? pubDatetime)?.toISOString(),
+  ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
+  author: {
+    "@type": "Person",
+    name: site.author,
+    url: siteURL,
+  },
+  publisher: {
+    "@type": "Person",
+    name: site.author,
+    url: siteURL,
+  },
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": pageURL,
+  },
+  url: pageURL,
 };
 ---
 
-<Layout {title} {description} {ogImage} {canonicalURL} ogType="article">
+<Layout
+  {title}
+  {description}
+  {ogImage}
+  canonicalURL={pageURL}
+  ogType="article"
+  jsonLd={structuredData}
+>
   <Fragment slot="head">
     {
       pubDatetime && (
@@ -51,12 +84,8 @@ const structuredData = {
         />
       )
     }
-
-    <script
-      type="application/ld+json"
-      is:inline
-      set:html={JSON.stringify(structuredData)}
-    />
+    <meta property="article:author" content={site.author} />
+    {tags?.map(tag => <meta property="article:tag" content={tag} />)}
   </Fragment>
 
   <slot />

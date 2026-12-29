@@ -5,7 +5,8 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
-import { parseNowEntries, formatMonthYear } from "@/lib/changelog";
+import { parseNowEntries } from "@/lib/changelog";
+import ChangelogTimeline from "@/components/ChangelogTimeline.astro";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 
 import fitnessRaw from "../../../content/fitness.md?raw";
@@ -38,33 +39,24 @@ const entries = logPart ? await parseNowEntries(logPart, "fitness.md") : [];
 
   <Breadcrumb />
 
-  <Main pageTitle={title} class="app-prose">
-    <div set:html={topHtml} />
+  <Main pageTitle={title} pageDesc={description} label="Fitness · Log">
+    <div class="app-prose max-w-none" set:html={topHtml} />
 
     {
       entries.length > 0 && (
-        <div class="mt-12">
-          <h2 class="mb-6 text-2xl font-semibold">Log</h2>
-          <div class="border-border ml-2 space-y-12 border-l-2 border-dashed pl-6">
-            {entries.map(entry => (
-              <article class="relative">
-                <div class="border-skin-accent bg-skin-fill absolute top-1.5 -left-[35px] h-4 w-4 rounded-full border-2" />
-                <div class="text-accent mb-2 text-sm font-semibold">
-                  {formatMonthYear(entry.date)}
-                </div>
-                {entry.heading && (
-                  <h3 class="mt-0 mb-3 text-xl font-bold">{entry.heading}</h3>
-                )}
-                {entry.html && (
-                  <div
-                    class="prose text-foreground max-w-none"
-                    set:html={entry.html}
-                  />
-                )}
-              </article>
-            ))}
+        <section class="mt-14" aria-labelledby="fitness-log">
+          <div class="mb-8 flex items-center gap-3">
+            <h2
+              id="fitness-log"
+              class="text-muted-foreground flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.12em] uppercase"
+            >
+              <span aria-hidden="true" class="bg-accent inline-block size-2" />
+              Log
+            </h2>
+            <span aria-hidden="true" class="bg-border h-px flex-1" />
           </div>
-        </div>
+          <ChangelogTimeline {entries} headingLevel="h3" />
+        </section>
       )
     }
   </Main>
