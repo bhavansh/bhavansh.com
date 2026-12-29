@@ -1,0 +1,132 @@
+---
+/**
+ * /manga: "Top picks" (ranked list from app/src/data/manga.ts) followed by
+ * the panels gallery (images from content/manga/) with a lightbox.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import ImageLightbox from "@/components/ImageLightbox.astro";
+import SectionHeading from "@/components/home/SectionHeading.astro";
+import config from "@/config";
+import { Image } from "astro:assets";
+import { getPanels, panelAlt as altFor, topPicks } from "@/lib/manga";
+
+const panels = getPanels();
+const panelAlt = (index: number) => altFor(index, panels.length);
+
+const title = "Manga";
+const description = "Manga I'd recommend, and panels I keep coming back to.";
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<Layout title={`${title} | ${config.site.title}`} description={description}>
+  <Header activeNav="personal" />
+  <Breadcrumb />
+
+  <Main
+    pageTitle={title}
+    pageDesc={description}
+    label={`Personal · ${panels.length} ${panels.length === 1 ? "panel" : "panels"}`}
+  >
+    <section aria-labelledby="top-picks-title" class="mb-14">
+      <SectionHeading
+        label="Top picks"
+        headingId="top-picks-title"
+        class="mb-6!"
+      />
+      {
+        topPicks.length > 0 ? (
+          <ol class="border-border divide-border divide-y border-y">
+            {topPicks.map((pick, i) => (
+              <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-4">
+                <span
+                  aria-hidden="true"
+                  class="text-accent pt-0.5 font-mono text-sm font-medium tabular-nums"
+                >
+                  {pad(i + 1)}
+                </span>
+                <div>
+                  <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    {pick.url ? (
+                      <a
+                        href={pick.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-accent rounded-sm font-semibold transition-colors"
+                      >
+                        {pick.title}
+                      </a>
+                    ) : (
+                      <span class="font-semibold">{pick.title}</span>
+                    )}
+                    {pick.author && (
+                      <span class="text-muted-foreground text-sm">
+                        {pick.author}
+                      </span>
+                    )}
+                    {pick.status && (
+                      <span class="border-border text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase">
+                        {pick.status}
+                      </span>
+                    )}
+                  </p>
+                  {pick.note && (
+                    <p class="text-muted-foreground mt-1 truncate text-[15px]">
+                      {pick.note}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div class="border-border text-muted-foreground rounded-card flex items-center gap-3 border border-dashed p-5 text-sm">
+            <span
+              aria-hidden="true"
+              class="border-accent inline-block size-2 shrink-0 rounded-full border"
+            />
+            My top picks are coming soon.
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="panels-title">
+      <SectionHeading label="Panels" headingId="panels-title" class="mb-6!" />
+      {
+        panels.length > 0 ? (
+          <div class="columns-1 gap-4 sm:columns-2 md:columns-3">
+            {panels.map((panel, index) => (
+              <button
+                type="button"
+                class="group border-border bg-surface rounded-card hover:shadow-soft mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden border transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+                data-lightbox-trigger={index}
+                aria-label={`Open ${panelAlt(index).toLowerCase()}`}
+              >
+                <Image
+                  src={panel.image}
+                  alt={panelAlt(index)}
+                  class="block h-auto w-full"
+                  width={600}
+                  widths={[300, 600, 900]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p class="text-muted-foreground text-sm">No panels yet.</p>
+        )
+      }
+    </section>
+  </Main>
+
+  <ImageLightbox
+    images={panels.map((p, i) => ({ src: p.image.src, alt: panelAlt(i) }))}
+  />
+
+  <Footer />
+</Layout>

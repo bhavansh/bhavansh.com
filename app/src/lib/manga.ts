@@ -1,9 +1,15 @@
 /**
- * panels.ts
- * Manga panels from content/panels/. copy-media.mjs copies them into
- * src/assets/_content/panels/ with a millisecond timestamp prefix, so
- * sorting file names in reverse gives newest first.
+ * manga.ts
+ * Everything the /manga page and the Personal preview read.
+ *
+ *   app/src/data/manga.ts   typed "Top picks" list (see the comment there)
+ *   content/manga/          panel images; copy-media.mjs copies them into
+ *                           src/assets/_content/manga/ with a millisecond
+ *                           timestamp prefix, so sorting file names in
+ *                           reverse gives newest first.
  */
+
+export { topPicks, type TopPick } from "@/data/manga";
 
 export interface Panel {
   fileName: string;
@@ -11,7 +17,7 @@ export interface Panel {
 }
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/_content/panels/**/*.{jpeg,jpg,png,webp,avif}",
+  "/src/assets/_content/manga/**/*.{jpeg,jpg,png,webp,avif}",
   { eager: true }
 );
 

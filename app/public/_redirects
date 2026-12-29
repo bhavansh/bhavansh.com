@@ -4,9 +4,11 @@
 /writings/why-your-webhook-handler-needs-a-state-machine/why-your-webhook-handler-needs-a-state-machine /writings/why-your-webhook-handler-needs-a-state-machine/ 301
 /writings/why-your-webhook-handler-needs-a-state-machine/why-your-webhook-handler-needs-a-state-machine/* /writings/why-your-webhook-handler-needs-a-state-machine/:splat 301
 
-# "My corner of fun" was renamed to Panels in the 2026 redesign
-/my-corner-of-fun /panels/ 301
-/my-corner-of-fun/ /panels/ 301
+# "My corner of fun" became Panels, then Manga, in the 2026 redesign
+/my-corner-of-fun /manga/ 301
+/my-corner-of-fun/ /manga/ 301
+/panels /manga/ 301
+/panels/ /manga/ 301
 
 # Reading was removed in the 2026 redesign
 /reading /personal/ 301

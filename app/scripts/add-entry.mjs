@@ -197,7 +197,7 @@ async function addPanel() {
   
   const now = Date.now();
   const newName = `${now}${ext}`;
-  const outDir = path.join(CONTENT_DIR, 'panels');
+  const outDir = path.join(CONTENT_DIR, 'manga');
   await fs.mkdir(outDir, { recursive: true });
   
   const outPath = path.join(outDir, newName);
@@ -214,7 +214,7 @@ What would you like to add?
 4. Now update
 5. Fitness log
 6. Fitness image
-7. Panel (manga panel or quote image)
+7. Manga panel (image for /manga)
 `);
 
   const choice = await ask('> ');

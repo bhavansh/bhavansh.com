@@ -18,8 +18,9 @@
  * - Goal: edit `goal`; set `achieved` when it is done.
  * - Tweets to feature: add { url, text?, date? } to `tweets`. `url` must be
  *   the tweet's x.com link. They render as static cards (no X script).
- * - Run stats (fastest 5K, longest run, ...) are NOT edited here: they are
- *   generated into content/fitness/runs.json by a script (see README).
+ * - Run stats (fastest 5K, longest run, ...) are NOT edited here: they live
+ *   in content/fitness/runs.json, pulled from the ZeppBridge server up to a
+ *   data cutoff (currently 2026-12-29) and committed (see README > Fitness).
  *
  * Only facts the owner has stated go here. Never invent numbers.
  */

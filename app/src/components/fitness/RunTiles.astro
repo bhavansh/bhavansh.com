@@ -1,8 +1,8 @@
 ---
 /**
- * Run-stat tiles (Fastest 5K, Fastest 1K, Longest run, Distance in 2026,
- * Best month, Longest streak). Values come from content/fitness/runs.json
- * via getRunTiles(); a stat that has not been generated yet renders as a
+ * Run-stat tiles (Fastest 1K, Fastest 5K, Longest run, Best month, Streak,
+ * Distance). Values come from content/fitness/runs.json via getRunTiles();
+ * a stat that is not known yet renders as a
  * dashed placeholder, never as a made-up number. Lays out with container
  * queries so it fits the wide home column and the /fitness hero alike.
  */
@@ -29,13 +29,18 @@ const { tiles = getRunTiles(), class: className } = Astro.props;
                 </span>
               )}
             </p>
-            {tile.detail && (
+            {(tile.extra || tile.detail) && (
               <p class="text-muted-foreground mt-1.5 font-mono text-[11px] tabular-nums">
-                {tile.datetime ? (
-                  <time datetime={tile.datetime}>{tile.detail}</time>
-                ) : (
-                  tile.detail
+                {tile.extra && (
+                  <span class="text-foreground/80">{tile.extra}</span>
                 )}
+                {tile.extra && tile.detail && " · "}
+                {tile.detail &&
+                  (tile.datetime ? (
+                    <time datetime={tile.datetime}>{tile.detail}</time>
+                  ) : (
+                    tile.detail
+                  ))}
               </p>
             )}
           </li>

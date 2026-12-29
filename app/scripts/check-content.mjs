@@ -70,8 +70,9 @@ async function checkContent() {
     }
     if (runs !== undefined) {
       const expected = [
-        'generatedAt', 'source', 'fastest1k', 'fastest5k', 'longestRun',
-        'totalKm2026', 'biggestMonth', 'longestStreakDays', 'recentRuns',
+        'generatedAt', 'source', 'dataCutoff', 'window', 'notes',
+        'fastest1k', 'fastest5k', 'longestRun', 'totalKm', 'biggestMonth',
+        'streak', 'recentRuns',
       ];
       const fail = msg => {
         console.error(`❌ fitness/runs.json: ${msg}`);
@@ -88,25 +89,40 @@ async function checkContent() {
         }
         const time = /^(\d+:)?\d{1,2}:\d{2}$/;
         const day = /^\d{4}-\d{2}-\d{2}$/;
+        const isSet = v => v !== null && v !== undefined;
+        const isCount = v => Number.isInteger(v) && v >= 0;
+        const optTime = v => v === undefined || time.test(v);
+        if (isSet(runs.dataCutoff) && !day.test(runs.dataCutoff)) {
+          fail('dataCutoff must be null or "YYYY-MM-DD"');
+        }
+        const w = runs.window;
+        if (isSet(w) && !(day.test(w.from) && day.test(w.to) && isCount(w.runs))) {
+          fail('window must be null or { "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "runs": whole number }');
+        }
+        if (isSet(runs.notes) && typeof runs.notes !== 'string') {
+          fail('notes must be null or a string');
+        }
         for (const key of ['fastest1k', 'fastest5k']) {
           const v = runs[key];
-          if (v !== null && v !== undefined && !(time.test(v?.time) && day.test(v?.date))) {
-            fail(`${key} must be null or { "time": "mm:ss", "date": "YYYY-MM-DD" }`);
+          if (isSet(v) && !(time.test(v.time) && day.test(v.date) && optTime(v.pace))) {
+            fail(`${key} must be null or { "time": "mm:ss", "date": "YYYY-MM-DD", "pace"?: "m:ss" }`);
           }
         }
         const lr = runs.longestRun;
-        if (lr !== null && lr !== undefined && !(typeof lr.km === 'number' && lr.km > 0 && day.test(lr.date))) {
-          fail('longestRun must be null or { "km": number, "date": "YYYY-MM-DD" }');
+        if (isSet(lr) && !(typeof lr.km === 'number' && lr.km > 0 && day.test(lr.date) && optTime(lr.time))) {
+          fail('longestRun must be null or { "km": number, "date": "YYYY-MM-DD", "time"?: "h:mm:ss" }');
+        }
+        const tk = runs.totalKm;
+        if (isSet(tk) && !(typeof tk.km === 'number' && tk.km >= 0 && day.test(tk.since) && typeof tk.minimum === 'boolean')) {
+          fail('totalKm must be null or { "km": number, "since": "YYYY-MM-DD", "minimum": boolean }');
         }
         const bm = runs.biggestMonth;
-        if (bm !== null && bm !== undefined && !(typeof bm.km === 'number' && /^\d{4}-\d{2}$/.test(bm.month))) {
-          fail('biggestMonth must be null or { "month": "YYYY-MM", "km": number }');
+        if (isSet(bm) && !(typeof bm.km === 'number' && /^\d{4}-\d{2}$/.test(bm.month) && (bm.runs === undefined || isCount(bm.runs)))) {
+          fail('biggestMonth must be null or { "month": "YYYY-MM", "km": number, "runs"?: whole number }');
         }
-        for (const key of ['totalKm2026', 'longestStreakDays']) {
-          const v = runs[key];
-          if (v !== null && v !== undefined && !(typeof v === 'number' && v >= 0)) {
-            fail(`${key} must be null or a non-negative number`);
-          }
+        const st = runs.streak;
+        if (isSet(st) && !(isCount(st.weeks) && typeof st.ongoing === 'boolean')) {
+          fail('streak must be null or { "weeks": whole number, "ongoing": boolean }');
         }
         if (runs.recentRuns !== undefined && !Array.isArray(runs.recentRuns)) {
           fail('recentRuns must be an array');

@@ -12,7 +12,7 @@ import {
   type RunTile,
 } from "@/lib/fitness";
 import type { Pace, YearMonth } from "@/data/fitness";
-import type { Panel } from "@/lib/panels";
+import type { Panel } from "@/lib/manga";
 
 export type PreviewData =
   | {
@@ -26,11 +26,13 @@ export type PreviewData =
         cover?: ImageMetadata;
       };
     }
-  | { kind: "panels"; href: string; panels: Panel[]; total: number }
+  | { kind: "manga"; href: string; panels: Panel[]; total: number }
   | {
       kind: "fitness";
       href: string;
-      bestRun?: RunTile;
+      /** Run tiles to show (known ones first); may be placeholders. */
+      runs: RunTile[];
+      provenance?: string;
       weight?: { startKg: number; currentKg: number; startMonth: YearMonth };
       pace: Pace;
     }
@@ -94,7 +96,7 @@ const arrowClass =
 }
 
 {
-  data.kind === "panels" &&
+  data.kind === "manga" &&
     (data.panels.length > 0 ? (
       <div>
         <p class={labelClass}>Newest panels</p>
@@ -126,36 +128,44 @@ const arrowClass =
 {
   data.kind === "fitness" && (
     <div>
-      {data.bestRun &&
-        (data.bestRun.value !== undefined ? (
-          <div class="border-border bg-surface rounded-card border p-4">
-            <p class={labelClass}>{data.bestRun.label}</p>
-            <p class="mt-3 font-mono text-[2.5rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-              {data.bestRun.value}
-              {data.bestRun.unit && (
-                <span class="text-muted-foreground ms-1 text-base font-medium tracking-normal">
-                  {data.bestRun.unit}
-                </span>
-              )}
-            </p>
-            {data.bestRun.detail && (
-              <p class="text-muted-foreground mt-2 font-mono text-xs tabular-nums">
-                {data.bestRun.detail}
+      <ul class="grid grid-cols-2 gap-2.5">
+        {data.runs.map(tile =>
+          tile.value !== undefined ? (
+            <li class="border-border bg-background rounded-[10px] border p-3">
+              <p class={labelClass}>{tile.label}</p>
+              <p class="mt-2 font-mono text-2xl leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {tile.value}
+                {tile.unit && (
+                  <span class="text-muted-foreground ms-1 text-xs font-medium tracking-normal">
+                    {tile.unit}
+                  </span>
+                )}
               </p>
-            )}
-          </div>
-        ) : (
-          <div class="border-border rounded-card border border-dashed p-4">
-            <p class={labelClass}>{data.bestRun.label}</p>
-            <p class="text-muted-foreground mt-3 flex items-center gap-2 text-sm">
-              <span
-                aria-hidden="true"
-                class="border-accent inline-block size-2 shrink-0 rounded-full border"
-              />
-              From my watch soon
-            </p>
-          </div>
-        ))}
+              {(tile.extra || tile.detail) && (
+                <p class="text-muted-foreground mt-1.5 font-mono text-[11px] tabular-nums">
+                  {[tile.extra, tile.detail].filter(Boolean).join(" · ")}
+                </p>
+              )}
+            </li>
+          ) : (
+            <li class="border-border rounded-[10px] border border-dashed p-3">
+              <p class={labelClass}>{tile.label}</p>
+              <p class="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden="true"
+                  class="border-accent inline-block size-2 shrink-0 rounded-full border"
+                />
+                From my watch soon
+              </p>
+            </li>
+          )
+        )}
+      </ul>
+      {data.provenance && (
+        <p class="text-muted-foreground mt-2.5 font-mono text-[11px] tabular-nums">
+          {data.provenance}
+        </p>
+      )}
       <dl class="border-border divide-border mt-5 divide-y border-t text-sm">
         {data.weight && (
           <div class="flex items-baseline justify-between gap-4 py-3">

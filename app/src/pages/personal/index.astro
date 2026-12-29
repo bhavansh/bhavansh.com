@@ -19,12 +19,12 @@ import { getPostUrl } from "@/utils/getPostPaths";
 import { getLatestNow } from "@/lib/about";
 import {
   formatDayShort,
-  formatKg,
   getRunTiles,
+  getRunsProvenance,
   getWeightSummary,
 } from "@/lib/fitness";
 import { pace } from "@/data/fitness";
-import { getPanels } from "@/lib/panels";
+import { getPanels } from "@/lib/manga";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -37,6 +37,8 @@ const latestThought = thoughts[0];
 const panels = getPanels();
 const weight = getWeightSummary();
 const runTiles = getRunTiles();
+const knownRuns = runTiles.filter(t => t.value !== undefined);
+const byKey = (key: string) => runTiles.find(t => t.key === key);
 const latestNow = await getLatestNow();
 
 type Item = { key: string; title: string; meta: string; preview: PreviewData };
@@ -66,12 +68,12 @@ const items: Item[] = [
     },
   },
   {
-    key: "panels",
-    title: "Panels",
+    key: "manga",
+    title: "Manga",
     meta: `${panels.length} ${panels.length === 1 ? "panel" : "panels"}`,
     preview: {
-      kind: "panels",
-      href: href("panels"),
+      kind: "manga",
+      href: href("manga"),
       panels: panels.slice(0, 4),
       total: panels.length,
     },
@@ -79,14 +81,23 @@ const items: Item[] = [
   {
     key: "fitness",
     title: "Fitness",
-    meta: weight
-      ? `${formatKg(weight.start.kg)} → ${formatKg(weight.current.kg)} kg · pace ${pace.from} → ${pace.now}`
-      : "Running and staying consistent",
+    meta:
+      knownRuns.length > 0
+        ? [
+            byKey("fastest5k")?.value && `5K ${byKey("fastest5k")?.value}`,
+            byKey("longestRun")?.value &&
+              `longest ${byKey("longestRun")?.value} km`,
+            byKey("streak")?.value && `${byKey("streak")?.value}-week streak`,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "Running and staying consistent",
     preview: {
       kind: "fitness",
       href: href("fitness"),
-      // The best generated run stat, or the Fastest 5K placeholder.
-      bestRun: runTiles.find(t => t.value !== undefined) ?? runTiles[0],
+      // Four run stats: known ones first, placeholders only if none are known.
+      runs: (knownRuns.length > 0 ? knownRuns : runTiles).slice(0, 4),
+      provenance: getRunsProvenance(),
       weight: weight && {
         startKg: weight.start.kg,
         currentKg: weight.current.kg,
@@ -114,7 +125,7 @@ const items: Item[] = [
 ];
 
 const description =
-  "What I do when I'm not moving money around: thoughts, panels, fitness and what I'm up to now.";
+  "What I do when I'm not moving money around: thoughts, manga, fitness and what I'm up to now.";
 ---
 
 <Layout title={`Personal | ${config.site.title}`} description={description}>
