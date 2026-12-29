@@ -18,15 +18,22 @@ import profileImage from "@/assets/profile.png";
     >
       since 2022
     </span>
-    <Image
-      src={profileImage}
-      alt="Portrait of Bhavansh Gupta"
-      widths={[200, 300, 400, 600, 900]}
-      sizes="(min-width: 1024px) 280px, (min-width: 768px) 250px, (min-width: 640px) 220px, 200px"
-      loading="eager"
-      fetchpriority="high"
-      class="aspect-[3/4] w-full rounded-[10px] object-cover"
-    />
+    <div class="relative">
+      <Image
+        src={profileImage}
+        alt="Portrait of Bhavansh Gupta"
+        widths={[200, 300, 400, 600, 900]}
+        sizes="(min-width: 1024px) 280px, (min-width: 768px) 250px, (min-width: 640px) 220px, 200px"
+        loading="eager"
+        fetchpriority="high"
+        class="aspect-[3/4] w-full rounded-[10px] object-cover"
+      />
+      <span
+        class="absolute bottom-2 left-2 rounded-md bg-black/55 px-1.5 py-0.5 font-mono text-[10px] leading-none tracking-[0.06em] text-white backdrop-blur-sm"
+      >
+        Shot in Zug
+      </span>
+    </div>
     <figcaption
       class="text-muted-foreground mt-2.5 flex items-center justify-between gap-2 px-1 font-mono text-[10px] tracking-[0.06em] sm:text-[11px] sm:tracking-[0.08em]"
     >
